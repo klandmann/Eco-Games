@@ -1,0 +1,557 @@
+<!doctype html><html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>ECHO</title><style>*{box-sizing:border-box}body{margin:0;background:#080e1a;color:#e4f9ff;font:16px system-ui;display:grid;place-items:center;min-height:100vh}main{width:min(960px,98vw)}h1{letter-spacing:8px;margin:8px 0}p{color:#9cb4ca}canvas{width:100%;background:#101c2a;border:1px solid #38576b;border-radius:12px;display:block}button{background:#183d50;color:white;border:1px solid #4da2b0;padding:12px 20px;border-radius:8px;font:inherit;cursor:pointer}#hud{display:flex;justify-content:space-between;gap:8px;margin:10px 0}.controls{display:flex;gap:8px;flex-wrap:wrap}#campaign{position:absolute;inset:0;background:rgba(5,12,25,.96);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:6%;border-radius:12px;z-index:2}#campaign[hidden]{display:none}#campaign h2{font-size:clamp(20px,4vw,38px);margin:8px 0;color:#dffcff}#campaign p{max-width:650px;line-height:1.5;margin:8px 0 20px}#chapter{color:#70e6cc;letter-spacing:3px;font-size:13px}#speaker{color:#af9aff;font-weight:bold}#mission{color:#e5d8ff}#arena{position:relative}#progress{height:5px;background:#24364a;margin:8px 0}#progressbar{height:100%;background:#70e6cc;width:0;transition:width .3s}#map{position:absolute;inset:0;z-index:3;background:#080e1a;border:1px solid #38576b;border-radius:12px;padding:14px 20px;overflow:auto}#map[hidden]{display:none}#map h2{margin:0;font-size:22px;letter-spacing:3px}#map p{margin:4px 0 10px;font-size:13px}.level-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}.level-tile{padding:7px;text-align:left;min-height:65px;display:flex;flex-direction:column;gap:2px;background:#17283c;border-color:#38576b}.level-tile strong{font-size:17px}.level-tile span{font-size:11px;line-height:1.2}.level-tile small{font-size:10px;color:#9cb4ca}.level-tile.done{border-color:#70e6cc}.level-tile.ready{border-color:#af9aff;background:#302852}.level-tile.escape{background:#183725;border-color:#4ecb75}.level-tile.escape strong{color:#b9ffcb}.level-tile.escape small{color:#cff6d6}.level-tile.escape.ready{background:#214b31;border-color:#7ff0a1}.level-tile.escape.done{background:#1b4a33;border-color:#70e6cc}.level-tile:disabled{opacity:.48;cursor:not-allowed}@media(max-width:600px){#map{padding:8px;position:relative}#arena:has(#map:not([hidden])) canvas{display:none}.level-grid{gap:3px}.level-tile{padding:4px;min-height:72px}}#campaign{padding:18px 6%;overflow:auto;justify-content:flex-start;background:linear-gradient(145deg,#081321,#14233a)}#campaign h2{margin:5px 0;text-transform:uppercase;letter-spacing:2px}#campaign p{margin:5px 0 12px}#story{white-space:pre-line}#campaign:has(.ending-scene){justify-content:center}#campaign.ending{justify-content:center}#campaign.ending #story{font-size:clamp(15px,2.3vw,22px);color:#e4f9ff;line-height:1.65}#campaign.ending #storytitle{color:#70e6cc}#briefstats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(650px,100%);margin:8px 0}#briefstats div{background:#111d31;border:1px solid #38576b;padding:10px;border-radius:7px}#briefstats small{display:block;color:#9cb4ca;font-size:11px;letter-spacing:1px}#briefstats strong{display:block;font-size:25px;color:#70e6cc}#briefstats div:last-child strong{color:#ff7080}#briefplan{width:min(650px,100%);text-align:left;background:#101c2a;border-left:3px solid #af9aff;padding:10px 15px;font-size:14px;line-height:1.5;margin:8px 0 15px}#briefplan b{color:#af9aff}#briefstats[hidden],#briefplan[hidden]{display:none}#campaign .controls{justify-content:center}#continue{background:#17645d;border-color:#70e6cc;font-weight:bold}#campaign:not(.ending){justify-content:center}#campaign:not(.ending) #story:empty,#campaign:not(.ending) #speaker:empty{display:none}#campaign:not(.ending) #mission{margin:10px 0 18px}.restart-game{background:#542535;border-color:#c56d80}#restartDialog{background:#101c2a;color:#e4f9ff;border:1px solid #c56d80;border-radius:12px;padding:24px;max-width:min(440px,92vw)}#restartDialog::backdrop{background:#000b}#restartDialog h2{margin-top:0}#restartDialog p{line-height:1.5}#mechanicsLegend{width:min(680px,100%);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0 18px;text-align:left}#mechanicsLegend .mechanic{background:#101c2a;border:1px solid #38576b;border-radius:10px;padding:14px;line-height:1.45}#mechanicsLegend .door{border-color:#70e6cc}#mechanicsLegend .guard{border-color:#d95cff}#mechanicsLegend strong{display:block;margin-bottom:5px;color:#fff}#mechanicsLegend .door strong{color:#9ffff0}#mechanicsLegend .guard strong{color:#efadff}@media(max-width:600px){#mechanicsLegend{grid-template-columns:1fr}}#trainingTip{margin:6px 0 10px;padding:10px 14px;border:1px solid #70e6cc;border-radius:8px;background:#102a2a;color:#dffff5;font-weight:700;text-align:center;letter-spacing:.2px}#trainingTip[hidden]{display:none}.level-tile.special{border-color:#ffcf70;background:#302b1e}.level-tile.special strong{color:#ffe39a}#secretWarning{margin:6px 0 10px;padding:9px 13px;border:1px solid #ffcf70;border-radius:8px;background:#2a2416;color:#fff1bd;font-weight:700;text-align:center}#secretWarning[hidden]{display:none}.level-tile.escape.special{background:#214b31;border-color:#7ff0a1}.level-tile.escape.special strong{color:#b9ffcb}.map-navigation{display:flex;justify-content:center;margin:24px 0 20px}#mapswitch{width:min(250px,100%);min-height:44px;background:#183d50;border:1px solid #4da2b0;font-size:16px;font-weight:600;letter-spacing:.3px}#mapswitch:hover{background:#205365}</style><main><h1>ECHO <small style="font-size:12px;letter-spacing:2px;color:#70e6cc">LEVELS</small></h1><div id=progress><div id=progressbar></div></div><div id=hud><span id=level></span><span id=clock></span></div><p id="trainingTip" hidden></p><p id="secretWarning" hidden role="status"></p><div id=arena><button id="creatorButton" hidden onclick="shutdownCreator()" style="position:absolute;left:65%;top:66%;transform:translate(-50%,-50%);z-index:1;background:#7b2431;border-color:#ff7785;padding:9px 13px;font-weight:bold;font-size:clamp(9px,1.4vw,14px)">SHUT DOWN</button><canvas id=c width=960 height=520></canvas><section id=campaign hidden><div id=chapter></div><h2 id=storytitle></h2><div id=speaker></div><p id=story></p><p id=mission></p><div id=briefstats hidden><div><small>MEMORY LOCKS</small><strong id=briefpads></strong></div><div><small>MAX ECHOES PER PAD</small><strong id=briefmax></strong></div><div><small>EVIL ECHOES</small><strong id=briefenemy></strong></div></div><div id=briefplan hidden></div><div class=controls><button id=continue onclick="resumeMission()">Begin mission</button><button id=savebutton hidden onclick="continueSaved()">Continue saved levels</button></div></section><section id="map" hidden><div style="display:flex;justify-content:space-between;align-items:center"><h2 id="maptitle">LEVELS</h2><div class="controls"><button class="restart-game" onclick="startCampaign()" style="padding:6px 10px">Restart Game</button><button onclick="closeMap()" style="padding:6px 10px">Back</button></div></div><p id="mapstatus"></p><div class="map-navigation"><button id="mapswitch" onclick="showMap(this.dataset.screen)">Training</button></div><div id="maplevels"></div></section></div><p id=hint></p><div class=controls><button onclick='commit()'>Space · Create echo</button><button onclick='commit(true)'>Shift · Solid Echo</button><button onclick='failChapter("Chapter restarted")'>R · Reset chapter</button><button onclick="showMap()">Levels</button><button onclick="showMap('training')">Training</button><button class="restart-game" onclick="startCampaign()">Restart Game</button><button onclick="Object.keys(keys).forEach(k=>keys[k]=false);document.querySelector('#skins').showModal()">Echo Skins</button><button onclick='keys.ArrowUp=true;setTimeout(()=>keys.ArrowUp=false,400)'>↑</button><button onclick='keys.ArrowLeft=true;setTimeout(()=>keys.ArrowLeft=false,400)'>←</button><button onclick='keys.ArrowDown=true;setTimeout(()=>keys.ArrowDown=false,400)'>↓</button><button onclick='keys.ArrowRight=true;setTimeout(()=>keys.ArrowRight=false,400)'>→</button></div><p>Move with WASD or arrow keys. Walk across a plate, then press Space to replay your past path. Running out of time, exceeding the Echo limit or resetting restarts the current chapter. Each chapter contains five levels. Fallen Echoes still count toward the limit. Each plate number tells you how many blue Echoes must touch it at the same time. All living blue Echoes, old or new, count as soon as their edge touches the plate. Once its required number is reached, a plate stays green until the chamber is reset. Your player does not count. Echoes repeat the path and hold their final position. Press Shift to create an Echo that turns into a solid, indestructible wall at the end of its replay. Walk against a hidden entrance to discover it. Find the required hidden lock in secret-room levels. Reach the glowing exit. <span style="color:#ff7080">Red Hunters</span> chase blue Echoes. Cyan DOOR pads hold wall doors open while an Echo stays on them. Once a red Echo locks onto a friendly Echo, it chases that same Echo repeatedly. On contact, both disappear. Creating another Echo revives them, and the red Echo hunts its original target again. Each Solid Echo can defeat only one red Echo per level attempt, then remains available for pads and bridges. They do not harm the player.</p><dialog id="skins" style="background:#101c2a;color:#e4f9ff;border:1px solid #4da2b0;border-radius:12px;min-width:260px;max-height:85vh;overflow:auto;text-align:center"><h2>Echo Skins</h2><p>Click a skin image to equip it.</p><div id="skinGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px;width:min(540px,75vw);margin:16px auto"></div><p id="skinStatus" aria-live="polite"></p><button onclick="this.closest('dialog').close()">Back</button></dialog><dialog id="restartDialog" aria-labelledby="restartTitle"><h2 id="restartTitle">Restart the entire game?</h2><p>All level and chapter progress will be erased. Training 1–5 and Level 1 will be unlocked. Your equipped skin will stay the same.</p><div class="controls"><button autofocus onclick="cancelRestart()">Cancel</button><button class="restart-game" onclick="confirmRestart()">Yes, restart game</button></div></dialog></main><script>const skinList=[
+{name:'Classic Blue',type:'classic',color:'#70baff'},
+{name:'Classic Green',type:'classic',color:'#40e878'},
+{name:'Classic Yellow',type:'classic',color:'#ffe44d'},
+{name:'Classic Orange',type:'classic',color:'#ff9f32'},
+{name:'Classic Violet',type:'classic',color:'#7758dd'},
+{name:'Classic Pink',type:'classic',color:'#f6a8df'},
+{name:'Classic Cyan',type:'classic',color:'#39e9ff'},
+{name:'Classic Turquoise',type:'classic',color:'#36d9bb'},
+{name:'Classic White',type:'classic',color:'#ffffff'},
+{name:'Classic Gray',type:'classic',color:'#85919c'},
+{name:'Classic Brown',type:'classic',color:'#a47b52'},
+];
+let equipped=0;
+try{const saved=localStorage.getItem("echoSkinColorsOnly");const prior=Number(localStorage.getItem("echoSkinNoLime")||0);equipped=Math.max(0,Math.min(skinList.length-1,saved===null?(prior>=8?prior-7:0):(Number(saved)||0)))}catch(e){}
+function skinPreviewMarkup(skin){
+ if(skin.type==='classic')return `<svg viewBox="0 0 80 80" width="80" height="80" role="img" aria-label="${skin.name}"><circle cx="40" cy="43" r="32" fill="${skin.color}" opacity=".12"/><circle cx="40" cy="43" r="18" fill="${skin.color}"/><rect x="35.5" y="16" width="9" height="12" fill="${skin.color}"/></svg>`;
+ if(skin.type==='potato')return `<svg viewBox="0 0 80 80" width="80" height="80" role="img" aria-label="${skin.name}"><ellipse cx="40" cy="43" rx="20" ry="25" fill="#b8874f"/><circle cx="34" cy="38" r="2" fill="#8f6438"/><circle cx="47" cy="33" r="2" fill="#8f6438"/><circle cx="45" cy="49" r="1.8" fill="#8f6438"/></svg>`;
+ if(skin.type==='cloud')return `<svg viewBox="0 0 80 80" width="80" height="80" role="img" aria-label="${skin.name}"><circle cx="30" cy="45" r="12" fill="#f2f7ff"/><circle cx="42" cy="37" r="14" fill="#f2f7ff"/><circle cx="54" cy="45" r="11" fill="#f2f7ff"/><rect x="26" y="45" width="30" height="11" rx="5.5" fill="#f2f7ff"/></svg>`;
+ if(skin.type==='cow')return `<svg viewBox="0 0 80 80" width="80" height="80" role="img" aria-label="${skin.name}"><circle cx="40" cy="43" r="18" fill="#fff"/><ellipse cx="31" cy="29" rx="6" ry="9" fill="#fff"/><ellipse cx="49" cy="29" rx="6" ry="9" fill="#fff"/><ellipse cx="40" cy="49" rx="12" ry="8" fill="#f7b6c5"/><path d="M29 38c3-7 9-4 11 0-1 5-8 5-11 0zm17-5c6-4 10 2 8 7-6 2-10-2-8-7zm-16 19c4 0 4 4 0 4s-4-4 0-4zm20 0c4 0 4 4 0 4s-4-4 0-4z" fill="#2e2a2a"/></svg>`;
+ if(skin.type==='dog')return `<svg viewBox="0 0 80 80" width="80" height="80" role="img" aria-label="${skin.name}"><circle cx="40" cy="43" r="18" fill="#b57a4a"/><ellipse cx="29" cy="31" rx="7" ry="11" fill="#8f5d35" transform="rotate(-25 29 31)"/><ellipse cx="51" cy="31" rx="7" ry="11" fill="#8f5d35" transform="rotate(25 51 31)"/><ellipse cx="40" cy="49" rx="9" ry="7" fill="#e8cfb0"/><circle cx="40" cy="46" r="3" fill="#2e2219"/></svg>`;
+ if(skin.type==='cat')return `<svg viewBox="0 0 80 80" width="80" height="80" role="img" aria-label="${skin.name}"><circle cx="40" cy="44" r="17" fill="#f2b66b"/><path d="M27 35l4-14 10 9zM53 35l-4-14-10 9z" fill="#f2b66b"/><circle cx="34" cy="43" r="2" fill="#222"/><circle cx="46" cy="43" r="2" fill="#222"/><path d="M40 46l-3 4h6z" fill="#cf7f5f"/><path d="M25 47h9M46 47h9M24 51h10M46 51h10" stroke="#6b4b32" stroke-width="1.5" stroke-linecap="round"/></svg>`;
+ if(skin.type==='llama')return `<svg viewBox="0 0 80 80" width="80" height="80" role="img" aria-label="${skin.name}"><ellipse cx="40" cy="48" rx="16" ry="14" fill="#f1dfc8"/><rect x="35" y="20" width="10" height="18" rx="4" fill="#f1dfc8"/><circle cx="40" cy="18" r="8" fill="#f1dfc8"/><path d="M34 12l-4-8 8 5zM46 12l4-8-8 5z" fill="#f1dfc8"/><circle cx="37" cy="17" r="1.6" fill="#222"/><circle cx="43" cy="17" r="1.6" fill="#222"/></svg>`;
+ if(skin.type==='pbj')return `<svg viewBox="0 0 80 80" width="80" height="80" role="img" aria-label="${skin.name}"><rect x="20" y="21" width="40" height="40" rx="7" fill="#f3d4a4" stroke="#c88d42" stroke-width="3"/><rect x="27" y="31" width="26" height="8" rx="4" fill="#c69244"/><rect x="27" y="41" width="26" height="8" rx="4" fill="#9d274f"/><circle cx="33" cy="29" r="1.3" fill="#fff2cf"/><circle cx="46" cy="52" r="1.3" fill="#fff2cf"/></svg>`;
+ return '';
+}
+function renderSkins(){
+ const root=document.querySelector('#skinGrid');
+ root.replaceChildren();
+ skinList.forEach((skin,i)=>{
+   const b=document.createElement('button');
+   b.style.cssText='display:grid;justify-items:center;gap:6px;padding:12px;background:#17283c;border:2px solid '+(i===equipped?'#70e6cc':'#38576b');
+   b.setAttribute('aria-pressed',String(i===equipped));
+   b.innerHTML=skinPreviewMarkup(skin)+`<strong>${skin.name}</strong><small>${i===equipped?'✓ Equipped':'Equip'}</small>`;
+   b.onclick=()=>{equipped=i;try{localStorage.setItem('echoSkinColorsOnly',String(i))}catch(e){}renderSkins()};
+   root.append(b);
+ });
+ document.querySelector('#skinStatus').textContent=skinList[equipped].name+' equipped';
+}
+renderSkins();const c=document.querySelector('canvas'),g=c.getContext('2d'),keys={};let stage=0,p,plates,walls,exit,echoes,record,tick,evil=[],fallen=[],lit=[],won=false;const levels=[{name:'The first memory',plates:[[220,125],[365,395]],walls:[[475,0,25,520],[300,185,30,150]],door:[475,215,25,90],exit:[855,260]},{name:'Two places at once',plates:[[185,90],[205,430],[390,260]],walls:[[475,0,25,520],[300,0,25,185],[300,335,25,185]],door:[475,215,25,90],exit:[855,260]},{name:'The impossible witness',plates:[[175,90],[390,420],[385,95]],requirements:[1,2,1],walls:[[530,0,25,520],[260,0,25,190],[260,330,25,190],[390,210,140,25]],door:[530,220,25,90],exit:[855,260]},{"name":"The divided corridor","plates":[[145,65],[420,85],[420,435],[515,260]],"requirements":[2,1,1,1],"walls":[[570,0,25,520],[245,0,25,300],[355,220,25,300],[465,150,25,95]],"door":[570,215,25,90],"exit":[855,260]},{"name":"Four forgotten footsteps","plates":[[120,80],[120,440],[485,80],[485,440],[335,260]],"requirements":[2,1,1,2,1],"walls":[[600,0,25,520],[270,0,25,190],[270,330,25,190],[380,160,140,25],[380,335,140,25],[315,215,25,90]],"door":[600,215,25,90],"exit":[855,260]},{"name":"The winding memory","plates":[[170,450],[330,65],[510,450],[610,65]],"walls":[[680,0,25,520],[230,0,25,360],[410,160,25,360],[560,0,25,330]],"door":[680,215,25,90],"exit":[855,260]},{"name":"The mirror vault","plates":[[135,90],[135,430],[355,260],[550,85],[550,435]],"walls":[[650,0,25,520],[230,0,25,180],[230,340,25,180],[420,100,25,320],[500,190,110,25],[500,305,110,25]],"door":[650,215,25,90],"exit":[855,260]},{"name":"Six shadows","plates":[[140,65],[140,455],[310,85],[310,435],[555,85],[555,435]],"walls":[[680,0,25,520],[205,160,25,200],[380,0,25,190],[380,330,25,190],[500,190,25,140]],"door":[680,215,25,90],"exit":[855,260]},{"name":"The broken labyrinth","plates":[[145,65],[145,455],[330,440],[485,70],[630,440]],"walls":[[720,0,25,520],[220,0,25,340],[385,180,25,340],[540,0,25,350],[600,170,80,25]],"door":[720,215,25,90],"exit":[875,260]},{"name":"The halfway echo","plates":[[135,70],[135,450],[315,70],[315,450],[520,70],[650,450]],"walls":[[760,0,25,520],[210,150,25,220],[390,0,25,200],[390,320,25,200],[580,140,25,240],[650,190,80,25]],"door":[760,215,25,90],"exit":[875,260]},{"name":"The Forgotten Crossing","plates":[[120,65],[120,455],[260,65],[260,455],[400,65]],"walls":[[780,0,25,520],[185,0,25,260],[325,217,25,303],[465,0,25,346]],"door":[780,215,25,90],"exit":[875,260]},{"name":"The Silent Archive","plates":[[120,455],[260,65],[260,455],[400,65],[400,455]],"walls":[[780,0,25,520],[185,229,25,291],[325,0,25,334],[465,143,25,377]],"door":[780,215,25,90],"exit":[875,260]},{"name":"The Serpent Path","plates":[[260,65],[260,455],[400,65],[400,455],[540,65],[540,455]],"walls":[[780,0,25,520],[185,0,25,322],[325,155,25,365],[465,0,25,288]],"door":[780,215,25,90],"exit":[875,260]},{"name":"The Shattered Mirror","plates":[[260,455],[400,65],[400,455],[540,65],[540,455],[670,65]],"walls":[[780,0,25,520],[185,167,25,353],[325,0,25,276],[465,201,25,319],[605,0,25,362]],"door":[780,215,25,90],"exit":[875,260]},{"name":"The Lost Witness","plates":[[400,65],[400,455],[540,65],[540,455],[670,65],[670,455],[745,65]],"walls":[[780,0,25,520],[185,0,25,264],[325,213,25,307],[465,0,25,350],[605,247,25,273]],"door":[780,215,25,90],"exit":[875,260]},{"name":"The Memory Engine","plates":[[400,455],[540,65],[540,455],[670,65],[670,455],[745,65],[745,455]],"walls":[[780,0,25,520],[185,225,25,295],[325,0,25,338],[465,259,25,261],[605,0,25,304]],"door":[780,215,25,90],"exit":[875,260]},{"name":"The Endless Corridor","plates":[[540,65],[540,455],[670,65],[670,455],[745,455],[120,65],[120,455],[260,65]],"walls":[[780,0,25,520],[185,0,25,326],[325,151,25,369],[465,0,25,292],[605,185,25,335],[715,0,25,378]],"door":[780,215,25,90],"exit":[875,260]},{"name":"The Phantom Network","plates":[[540,455],[670,65],[670,455],[745,65],[120,65],[120,455],[260,65],[260,455]],"walls":[[780,0,25,520],[185,163,25,357],[325,0,25,280],[465,197,25,323],[605,0,25,366],[715,231,25,289]],"door":[780,215,25,90],"exit":[875,260]},{"name":"The Time Vault","plates":[[670,65],[670,455],[745,455],[120,65],[120,455],[260,65],[260,455],[400,65],[400,455]],"walls":[[780,0,25,520],[185,0,25,268],[325,209,25,311],[465,0,25,354],[605,243,25,277],[715,0,25,320]],"door":[780,215,25,90],"exit":[875,260]},{"name":"The Final Memory","plates":[[670,455],[745,65],[120,65],[120,455],[260,65],[260,455],[400,65],[400,455],[540,65]],"walls":[[780,0,25,520],[185,221,25,299],[325,0,25,342],[465,255,25,265],[605,0,25,308],[715,169,25,351]],"door":[780,215,25,90],"exit":[875,260]}];const storyLines=[["ARCHIVE AI", "Wake up, Traveler. You are inside a facility that records time. I can open the gate, but only a copy of your past can activate its memory lock."], ["ARCHIVE AI", "One mind, two places. Your copies can hold memories you have already left behind."], ["ARCHIVE AI", "The facility was abandoned when its experiments began to repeat themselves. Find out what they were hiding."], ["ARCHIVE AI", "These locks demand more than one copy at once. Record the same route again to bring your Echoes together."], ["UNKNOWN SIGNAL", "Do not trust the voice in the walls. Something is waking below you."], ["ARCHIVE AI", "A corrupted memory has escaped containment. Red Echoes hunt your blue copies. Contact destroys both, but making a new Echo brings them back."], ["UNKNOWN SIGNAL", "They are not strangers. They are copies of you, from a timeline that failed."], ["ARCHIVE AI", "The corruption is multiplying. Use the memory locks before the hunters intercept your copies."], ["UNKNOWN SIGNAL", "I found a way out once. The Archive erased it. Keep moving."], ["ARCHIVE AI", "Halfway to the core. The red copies are increasing in number with every chamber."], ["UNKNOWN SIGNAL", "The Archive built this maze to keep a memory buried. Follow the trail of green locks."], ["ARCHIVE AI", "The archive contains records of every failed escape. You are not the first Traveler."], ["UNKNOWN SIGNAL", "I remember making the first Echo. I remember being you."], ["ARCHIVE AI", "Warning: mirror network instability. More corrupted copies are entering this sector."], ["UNKNOWN SIGNAL", "I was your first Echo. I survived the reset. I need you to reach the engine."], ["ARCHIVE AI", "The Memory Engine can restore the lost timeline, but its locks must all be activated."], ["FIRST ECHO", "Every copy you create brings us closer to freedom. Do not let the hunters stop you."], ["ARCHIVE AI", "The system is losing control. The final network is directly ahead."], ["FIRST ECHO", "The vault holds the original memory of the world. Open it, and the loop can finally end."], ["FIRST ECHO", "Fifteen corrupted Echoes stand between us and the next sector. Activate every lock. Then step through the portal. Together."] ];
+// Additional chambers: 21–59 introduce solid Echo tactics; 60–79 hide a required lock.
+for(let n=21;n<=79;n++){
+ const secret=n>=60, bottom=n%2===0, shift=(n%5)*12;
+ const door=[780,215,25,90], w=[[780,0,25,520]], ps=[];
+ const columns=3+(n%3); const xs=[255,385,515,645,730];
+ for(let j=0;j<columns;j++){
+   const x=xs[j]; const y=(j+n)%2===0?75:445;
+   ps.push([x,y]); if((j+n)%3===0)ps.push([x,520-y]);
+   if(j<columns-1){let wx=x+65, gap=135+((n+j*3)%5)*42;
+     w.push([wx,0,22,gap],[wx,gap+120,22,520-gap-120]);}
+ }
+ let room=null;
+ if(secret){const left=36+shift,right=left+138, edge=bottom?372:148, top=bottom?edge:0, height=148;
+   const entryX=left+35+(n%3)*12, entryW=58;
+   const wall=[entryX,edge,entryW,18];
+   w.push([left,top,18,height],[right-18,top,18,height],[left,edge,entryX-left,18],[entryX+entryW,edge,right-entryX-entryW,18],wall);
+   ps.push([left+69,bottom?460:62]);
+   room={wall, x:left+18,y:bottom?edge+18:0,w:102,h:bottom?130:148,entryX:entryX+entryW/2,entryY:edge+9};
+ }else {ps.unshift([145,n%2?80:440]);}
+ levels.push({name:secret?'Uncharted sector '+(n-59):'Fractured sector '+(n-20),plates:ps,walls:w,door,exit:[875,260],room});
+ storyLines.push(['ARCHIVE AI',secret?'The archive is unstable. Restore the memory locks.':'Solid Echoes can become barriers. Use them to protect your other copies.']);
+}
+// The final chamber has its own layout and a solid-only memory lock.
+{
+ const seal=[92,148,76,18];
+ levels.push({name:'The Last Echo',plates:[[270,75],[270,445],[460,75],[460,445],[655,75],[655,445],[730,260],[125,62]],walls:[[780,0,25,520],[345,0,24,180],[345,340,24,180],[535,115,24,290],[55,0,18,166],[177,0,18,166],[55,148,37,18],[168,148,27,18],seal],door:[780,215,25,90],exit:[875,260],room:{wall:seal,x:73,y:0,w:104,h:148,entryX:130,entryY:157},solidLock:7});
+ storyLines.push(['FIRST ECHO','This is the last chamber. Restore the memory locks, shut down the Echo Creator and escape the loop forever.']);
+}
+// Hidden entrances are separate from the room itself and blend into normal maze walls.
+for(let i=59;i<levels.length;i++){
+ const l=levels[i],r=l.room;if(!r)continue;
+ const candidates=l.walls.filter(w=>w[0]>240&&w[0]<740&&w[3]>=100&&w[2]<=25);
+ const w=candidates[(i*7+3)%candidates.length];
+ if(w)r.portal={wall:w,y:w[1]+35+((i*37+11)%Math.max(1,w[3]-70))};
+}
+// Level 80 secret entrance override: move it away from the old center-wall location.
+{
+ const finalLevel=levels[levels.length-1];
+ const leftSecretWall=finalLevel.walls.find(w=>w[0]===177&&w[1]===0&&w[2]===18&&w[3]===166);
+ if(finalLevel.room&&leftSecretWall)finalLevel.room.portal={wall:leftSecretWall,y:104};
+}
+// Separate secret chamber uses its own coordinate space, beyond the main maze.
+for(const l of levels){if(!l.room)continue;const r=l.room;l.walls=l.walls.filter(w=>w===r.portal?.wall||w[0]>230);l.plates[l.plates.length-1]=[1480,180];Object.assign(r,{x:1000,y:0,w:960,h:520});}
+// Keep every visible purple pad completely separated from maze walls.
+// Pads have a 27px radius; this adds an extra visible gap so they never touch a wall edge.
+const PAD_RADIUS=27, PAD_WALL_GAP=8;
+function padNearWall(x,y,w){
+ const nx=Math.max(w[0],Math.min(x,w[0]+w[2]));
+ const ny=Math.max(w[1],Math.min(y,w[1]+w[3]));
+ return Math.hypot(x-nx,y-ny)<=PAD_RADIUS+PAD_WALL_GAP;
+}
+function movingWallSweep(o){
+ const r=o.base.slice();
+ if(o.axis==='y')r[3]+=o.range;else r[2]+=o.range;
+ return r;
+}
+function padSpotClear(level,x,y,placed){
+ const margin=PAD_RADIUS+PAD_WALL_GAP+3;
+ if(x<margin||x>960-margin||y<margin||y>520-margin)return false;
+ // Purple pads must have a visible gap from EVERY kind of wall/door obstacle.
+ if(level.walls.some(w=>padNearWall(x,y,w)))return false;
+ if((level.switchDoors||[]).some(d=>padNearWall(x,y,d.rect)))return false;
+ if((level.movingWalls||[]).some(o=>padNearWall(x,y,movingWallSweep(o))))return false;
+ // Keep pads from being pushed on top of one another while finding wall-safe positions.
+ if(placed.some(([px,py])=>Math.hypot(x-px,y-py)<PAD_RADIUS*2+10))return false;
+ return true;
+}
+function movePadsOffWalls(){
+ for(const level of levels){
+  const placed=[];
+  level.plates=level.plates.map(([x,y])=>{
+   // Secret-room coordinates are outside the main 960px chamber and use their own layout.
+   if(x>=1000){placed.push([x,y]);return [x,y];}
+   if(padSpotClear(level,x,y,placed)){placed.push([x,y]);return [x,y];}
+   let best=null,bestDist=Infinity;
+   // Search outward from the designer's original position and choose the nearest safe spot.
+   for(let r=8;r<=320;r+=8){
+    for(let k=0;k<32;k++){
+     const a=k*Math.PI/16;
+     const cx=Math.round(x+Math.cos(a)*r),cy=Math.round(y+Math.sin(a)*r);
+     if(!padSpotClear(level,cx,cy,placed))continue;
+     const d=Math.hypot(cx-x,cy-y);
+     if(d<bestDist){best=[cx,cy];bestDist=d;}
+    }
+    if(best)break;
+   }
+   // If the nearby search cannot find a safe spot, scan the whole chamber.
+   if(!best){
+    for(let cy=45;cy<=475;cy+=20)for(let cx=45;cx<=915;cx+=20){
+     if(!padSpotClear(level,cx,cy,placed))continue;
+     const d=Math.hypot(cx-x,cy-y);
+     if(d<bestDist){best=[cx,cy];bestDist=d;}
+    }
+   }
+   const q=best||[x,y];placed.push(q);return q;
+  });
+ }
+}
+movePadsOffWalls();
+const chapterStories=["The Awakening", "Containment Breach", "The Empty Laboratories", "A Voice in the Static", "The Defense Protocol", "The Fractured Network", "Missing Records", "The Silent Wing", "The Locked Archive", "The Signal Below", "The Lost Experiment", "Beyond the Map", "The Buried Evidence", "The Core Approach", "The Final Approach", "The Last Echo"];
+const fullStory=[["ARCHIVE AI", "3000. Scientists learned to turn recorded human movements into living copies called Echoes. The invention was meant to help humanity. Then an experiment created a red Echo that could think for itself. The underground facility fell silent. You wake in a locked chamber with no memory of your past.\n\n\u201cYou can create copies of yourself. They\u2019re your only way out.\u201d"], ["ARCHIVE AI", "The memory locks are still responding. Keep going."], ["UNKNOWN SIGNAL", "I can hear the machinery waking up. Be careful."], ["ARCHIVE AI", "The next gate is sealed. Your Echoes can unlock it."], ["UNKNOWN SIGNAL", "You are closer to the truth than you realize."], ["ARCHIVE AI", "The emergency broadcast repeats endlessly. Something escaped the containment wing before the facility went dark.\n\n\u201cRed Echoes are hunting your copies. Keep moving.\u201d"], ["ARCHIVE AI", "The memory locks are still responding. Keep going."], ["UNKNOWN SIGNAL", "I can hear the machinery waking up. Be careful."], ["ARCHIVE AI", "The next gate is sealed. Your Echoes can unlock it."], ["UNKNOWN SIGNAL", "You are closer to the truth than you realize."], ["ARCHIVE AI", "Beyond the testing chambers are abandoned laboratories. Every clock stopped at precisely the same second.\n\n\u201cThe staff vanished during the experiment. I cannot locate their records.\u201d"], ["ARCHIVE AI", "The memory locks are still responding. Keep going."], ["UNKNOWN SIGNAL", "I can hear the machinery waking up. Be careful."], ["ARCHIVE AI", "The next gate is sealed. Your Echoes can unlock it."], ["UNKNOWN SIGNAL", "You are closer to the truth than you realize."], ["UNKNOWN SIGNAL", "A second signal breaks through the speakers. It seems to know the layout better than the Archive.\n\n\u201cIf the voice tells you to turn back, do not listen. You deserve to know what happened.\u201d"], ["ARCHIVE AI", "The memory locks are still responding. Keep going."], ["UNKNOWN SIGNAL", "I can hear the machinery waking up. Be careful."], ["ARCHIVE AI", "The next gate is sealed. Your Echoes can unlock it."], ["UNKNOWN SIGNAL", "You are closer to the truth than you realize."], ["ARCHIVE AI", "An emergency experiment produced copies capable of becoming solid barriers. Their records were classified.\n\n\u201cYour Solid Echoes can protect the others. Use their power wisely.\u201d"], ["ARCHIVE AI", "The memory locks are still responding. Keep going."], ["UNKNOWN SIGNAL", "I can hear the machinery waking up. Be careful."], ["ARCHIVE AI", "The next gate is sealed. Your Echoes can unlock it."], ["UNKNOWN SIGNAL", "You are closer to the truth than you realize."], ["ARCHIVE AI", "The chambers ahead were built to isolate dangerous experiments. Their doors are still operational.\n\n\u201cThe deeper you go, the less control I have over this facility.\u201d"], ["ARCHIVE AI", "The memory locks are still responding. Keep going."], ["UNKNOWN SIGNAL", "I can hear the machinery waking up. Be careful."], ["ARCHIVE AI", "The next gate is sealed. Your Echoes can unlock it."], ["UNKNOWN SIGNAL", "You are closer to the truth than you realize."], ["ARCHIVE AI", "Personnel files have been erased. One surviving document refers to an evacuation that was never completed.\n\n\u201cSomeone removed the evacuation logs. I do not know why.\u201d"], ["ARCHIVE AI", "The memory locks are still responding. Keep going."], ["UNKNOWN SIGNAL", "I can hear the machinery waking up. Be careful."], ["ARCHIVE AI", "The next gate is sealed. Your Echoes can unlock it."], ["UNKNOWN SIGNAL", "You are closer to the truth than you realize."], ["ARCHIVE AI", "The lights are still running, but the rooms beyond the glass are empty.\n\n\u201cI heard voices here once. Now there is only static.\u201d"], ["ARCHIVE AI", "The memory locks are still responding. Keep going."], ["UNKNOWN SIGNAL", "I can hear the machinery waking up. Be careful."], ["ARCHIVE AI", "The next gate is sealed. Your Echoes can unlock it."], ["UNKNOWN SIGNAL", "You are closer to the truth than you realize."], ["ARCHIVE AI", "The research team kept a separate record of each experiment. The main archive refuses to open.\n\n\u201cSome records were sealed by an order from the director.\u201d"], ["ARCHIVE AI", "The memory locks are still responding. Keep going."], ["UNKNOWN SIGNAL", "I can hear the machinery waking up. Be careful."], ["ARCHIVE AI", "The next gate is sealed. Your Echoes can unlock it."], ["UNKNOWN SIGNAL", "You are closer to the truth than you realize."], ["UNKNOWN SIGNAL", "The unknown signal grows stronger. It is coming from somewhere beneath the facility.\n\n\u201cYou are getting closer. Do not let the hunters stop you.\u201d"], ["ARCHIVE AI", "The memory locks are still responding. Keep going."], ["UNKNOWN SIGNAL", "I can hear the machinery waking up. Be careful."], ["ARCHIVE AI", "The next gate is sealed. Your Echoes can unlock it."], ["UNKNOWN SIGNAL", "You are closer to the truth than you realize."], ["ARCHIVE AI", "A damaged terminal displays the date of the first successful Echo experiment. The rest is unreadable.\n\n\u201cThere is more to this place than the testing chambers.\u201d"], ["ARCHIVE AI", "The memory locks are still responding. Keep going."], ["UNKNOWN SIGNAL", "I can hear the machinery waking up. Be careful."], ["ARCHIVE AI", "The next gate is sealed. Your Echoes can unlock it."], ["UNKNOWN SIGNAL", "You are closer to the truth than you realize."], ["ARCHIVE AI", "The official facility map ends here. Unregistered corridors stretch into the darkness.\n\n\u201cI cannot guide you through everything ahead. Trust your instincts.\u201d"], ["ARCHIVE AI", "The memory locks are still responding. Keep going."], ["UNKNOWN SIGNAL", "I can hear the machinery waking up. Be careful."], ["ARCHIVE AI", "The next gate is sealed. Your Echoes can unlock it."], ["UNKNOWN SIGNAL", "You are closer to the truth than you realize."], ["UNKNOWN SIGNAL", "Fragments of old recordings survive beyond the official archive. Something important was concealed here.\n\n\u201cLook carefully. Not everything is what it seems.\u201d"], ["ARCHIVE AI", "The memory locks are still responding. Keep going."], ["UNKNOWN SIGNAL", "I can hear the machinery waking up. Be careful."], ["ARCHIVE AI", "The next gate is sealed. Your Echoes can unlock it."], ["UNKNOWN SIGNAL", "You are closer to the truth than you realize."], ["ARCHIVE AI", "The facility is drawing power from its deepest chamber. The emergency systems are failing.\n\n\u201cThe last sector is ahead. Whatever happens, keep going.\u201d"], ["ARCHIVE AI", "The memory locks are still responding. Keep going."], ["UNKNOWN SIGNAL", "I can hear the machinery waking up. Be careful."], ["ARCHIVE AI", "The next gate is sealed. Your Echoes can unlock it."], ["UNKNOWN SIGNAL", "You are closer to the truth than you realize."], ["UNKNOWN SIGNAL", "You reach the original experiment wing. The final gate leads to the source of the signal.\n\n\u201cFinish the locks. Then I can finally tell you the truth.\u201d"], ["ARCHIVE AI", "The memory locks are still responding. Keep going."], ["UNKNOWN SIGNAL", "I can hear the machinery waking up. Be careful."], ["ARCHIVE AI", "The next gate is sealed. Your Echoes can unlock it."], ["UNKNOWN SIGNAL", "This is the final chamber. Activate every memory lock. When the gate opens, you will understand."]];
+fullStory.splice(74,0,["ARCHIVE AI","Emergency countdown initiated. Escape the chamber before time runs out."],["FIRST ECHO","The Creator is close. Keep going."],["ARCHIVE AI","The remaining locks are heavily guarded."],["FIRST ECHO","Hold the doors open and protect your Echoes."],["ARCHIVE AI","One last barrier remains."]);
+storyLines.splice(0,storyLines.length,...fullStory);
+const TRAINING_COUNT=7;
+const trainingLevels=[
+ {name:'Movement Basics',training:true,plates:[],walls:[[650,0,25,200],[650,320,25,200]],door:[650,200,25,120],exit:[855,260],mission:'Use WASD or the arrow keys to move to the green exit.',hint:'TRAINING 1: Move with WASD or the arrow keys. Reach the green exit.'},
+ {name:'Create Your First Echo',training:true,plates:[[330,260]],walls:[[650,0,25,520]],door:[650,215,25,90],exit:[855,260],mission:'Walk across the purple pad, then press Space to create an Echo that repeats your path.',hint:'TRAINING 2: Walk over the purple pad, then press Space. Your Echo will replay your movement.'},
+ {name:'Two Places at Once',training:true,plates:[[320,130],[320,390]],walls:[[650,0,25,520],[470,190,24,140]],door:[650,215,25,90],exit:[855,260],mission:'Create separate Echoes so both purple pads become green.',hint:'TRAINING 3: Make one Echo for each pad. Echoes hold their final position.'},
+ {name:'Match the Number',training:true,plates:[[390,260]],requirements:[2],walls:[[650,0,25,520]],door:[650,215,25,90],exit:[855,260],mission:'The number 2 means two Echoes must touch this pad at the same time.',hint:'TRAINING 4: This pad needs 2 Echoes at once. Create two paths that finish on it.'},
+ {name:'Solid Echo Defense',training:true,plates:[[430,260]],solidLock:0,trainingEnemies:1,walls:[[690,0,25,520],[520,0,24,180],[520,340,24,180]],door:[690,215,25,90],exit:[865,260],mission:'Press Shift to create a Solid Echo. Use it to activate the striped pad and stop the red Echo.',hint:'TRAINING 5: Shift creates a Solid Echo. Solid Echoes can activate striped pads and destroy one red Echo per Solid Echo.'},
+ {name:'Hold the Door',training:true,plates:[],pressurePads:[[335,260]],switchDoors:[{rect:[540,205,24,110],padIndex:0}],walls:[[540,0,24,205],[540,315,24,205],[720,0,25,520]],door:[720,215,25,90],exit:[865,260],mission:'Create an Echo that stays on the cyan DOOR pad so the doorway in the wall stays open while you go through.',hint:'TRAINING 6: Leave a normal Echo on the cyan DOOR pad. The Echo holds the wall door open so you can pass through.'},
+ {name:'Escape Training',training:true,plates:[[505,260]],trainingEnemies:1,trainingEnemyType:'hunter',escapeSeconds:45,walls:[[690,0,25,520],[410,0,24,165],[410,355,24,165]],door:[690,215,25,90],exit:[865,260],mission:'Activate the pad and reach the exit before the countdown ends.',hint:'TRAINING 7: Escape before time runs out.'}
+];
+const trainingStories=[
+ ['TRAINING','Learn how to move through a chamber.'],
+ ['TRAINING','Learn how to record and replay your movement.'],
+ ['TRAINING','Learn how multiple Echoes can hold different pads.'],
+ ['TRAINING','Learn what the number on a pad means.'],
+ ['TRAINING','Learn how Solid Echoes work against red Echoes.'],
+ ['TRAINING','Learn how cyan door pads hold wall doors open.'],
+ ['TRAINING','Learn how to escape before the countdown ends.']
+];
+levels.unshift(...trainingLevels);
+storyLines.unshift(...trainingStories);
+
+// ----- UPGRADED ECHO CHALLENGES -----
+const specialChallenges={
+  10:{type:'chase',name:'SPECIAL · Echo Chase',label:'CHASE · Hunters pressure your recordings.'},
+  20:{type:'puzzle',name:'SPECIAL · Giant Echo Puzzle',label:'GIANT PUZZLE · Use several Echoes and pressure-door switches.'},
+  30:{type:'survival',name:'SPECIAL · Red Echo Survival',label:'SURVIVAL · Keep your Echo network alive while the chamber floods with hunters.'},
+  40:{type:'maze',name:'SPECIAL · Door Maze',label:'DOOR MAZE · Open pressure doors to find the safe route.'},
+  50:{type:'secret',name:'SPECIAL · Secret Hunt',label:'SECRET HUNT · Find the hidden chamber before escaping.'},
+  60:{type:'fortress',name:'SPECIAL · Door Fortress',label:'DOOR FORTRESS · Pressure doors control the route.'},
+  70:{type:'swarm',name:'SPECIAL · Hunter Swarm',label:'HUNTER SWARM · Red Hunters attack your Echoes.'},
+  80:{type:'final',name:'SPECIAL · The Last Echo',label:'FINAL CHALLENGE · Restore the locks and shut down the Echo Creator.'}
+};
+function stageForMainLevel(number){return TRAINING_COUNT+number-1;}
+function boxOverlap(a,b,pad=0){return a[0]-pad<b[0]+b[2]&&a[0]+a[2]+pad>b[0]&&a[1]-pad<b[1]+b[3]&&a[1]+a[3]+pad>b[1];}
+function mechanicAreaClear(l,box){
+  if(l.walls.some(w=>boxOverlap(box,w,8)))return false;
+  if(l.plates.some(([x,y])=>x<1000&&x>box[0]-70&&x<box[0]+box[2]+70&&y>box[1]-70&&y<box[1]+box[3]+70))return false;
+  if(Math.hypot(85-(box[0]+box[2]/2),260-(box[1]+box[3]/2))<105)return false;
+  if(Math.hypot(l.exit[0]-(box[0]+box[2]/2),l.exit[1]-(box[1]+box[3]/2))<90)return false;
+  return true;
+}
+
+function pressurePadClear(l,x,y){
+  const box=[x-31,y-31,62,62];
+  if(x<115||x>830||y<55||y>465)return false;
+  if(l.walls.some(w=>boxOverlap(box,w,14)))return false;
+  if((l.pressurePads||[]).some(p=>Math.hypot(p[0]-x,p[1]-y)<95))return false;
+  if(l.plates.some(([px,py])=>px<1000&&Math.hypot(px-x,py-y)<82))return false;
+  if(Math.hypot(85-x,260-y)<95)return false;
+  return true;
+}
+function addSwitchDoor(l,count=1){
+  l.switchDoors=l.switchDoors||[];
+  l.pressurePads=l.pressurePads||[];
+  const mainDoorX=l.door[0];
+  const desired=Math.max(0,count-l.switchDoors.length);
+  if(!desired)return;
+
+  // Each pressure door is the ONLY opening in a complete top-to-bottom barrier.
+  // Candidate barriers are tried from left to right so multiple doors form a real sequence.
+  const xs=[390,470,550,630,700].filter(x=>x>245&&x<mainDoorX-85);
+  const openingYs=[205,105,315,255,155];
+  let made=0;
+  for(const x of xs){
+    if(made>=desired)break;
+    if(l.switchDoors.some(d=>Math.abs(d.rect[0]-x)<95))continue;
+    for(const openingY of openingYs){
+      const doorRect=[x,openingY,24,110];
+      // The doorway itself must not be blocked by an existing wall.
+      if(l.walls.some(w=>boxOverlap(doorRect,w,12)))continue;
+
+      // Find an open control-pad position on the approach (left) side of the barrier.
+      const centerY=openingY+55;
+      const padOptions=[
+        [x-105,centerY],[x-135,centerY],
+        [x-105,Math.max(75,centerY-105)],[x-105,Math.min(445,centerY+105)],
+        [x-145,Math.max(75,centerY-120)],[x-145,Math.min(445,centerY+120)]
+      ];
+      const pad=padOptions.find(([px,py])=>pressurePadClear(l,px,py));
+      if(!pad)continue;
+
+      // Add two permanent wall pieces. The pressure door fills the only gap.
+      const top=[x,0,24,openingY];
+      const bottomY=openingY+110;
+      const bottom=[x,bottomY,24,520-bottomY];
+      l.walls.push(top,bottom);
+      const pressurePadIndex=l.pressurePads.push(pad)-1;
+      l.switchDoors.push({rect:doorRect,padIndex:pressurePadIndex});
+      made++;
+      break;
+    }
+  }
+}
+for(let number=1;number<=80;number++){
+  const l=levels[stageForMainLevel(number)];
+  if(!l)continue;
+  const spec=specialChallenges[number];
+  if(spec){l.specialType=spec.type;l.specialLabel=spec.label;l.name=spec.name;}
+  // Pressure doors use a real-time pad: the door closes again when no Echo is on that pad.
+  if(number>=7&&(number%7===0||spec))addSwitchDoor(l,spec&&(spec.type==='puzzle'||spec.type==='fortress')?2:1);
+}
+// Escape missions use existing layouts and a strict countdown.
+for(let number=5;number<80;number+=10){
+ const seconds=45+2*number;
+ const l=levels[stageForMainLevel(number)];l.escapeSeconds=seconds;l.specialType='escape';l.name='SPECIAL · Escape Chamber';l.specialLabel='ESCAPE · Reach the exit before time runs out or the entire game restarts.';
+}
+// FINAL PAD SAFETY PASS: run only after training levels and pressure-door barriers exist.
+// This guarantees purple pads are never touching a wall created later in level setup.
+movePadsOffWalls();
+
+// Door-control pads use a larger cyan ring, so give them their own wall-clearance pass.
+// They stay on the approach side of the door they control, but are relocated if any wall can touch them.
+const DOOR_PAD_RADIUS=34, DOOR_PAD_WALL_GAP=10;
+function doorPadNearWall(x,y,w){
+ const nx=Math.max(w[0],Math.min(x,w[0]+w[2]));
+ const ny=Math.max(w[1],Math.min(y,w[1]+w[3]));
+ return Math.hypot(x-nx,y-ny)<=DOOR_PAD_RADIUS+DOOR_PAD_WALL_GAP;
+}
+function doorPadSpotClear(level,x,y,placed,controlledDoor){
+ const margin=DOOR_PAD_RADIUS+DOOR_PAD_WALL_GAP+3;
+ if(x<margin||x>960-margin||y<margin||y>520-margin)return false;
+ // A door pad must remain on the approach (left) side of the wall passage it controls.
+ if(controlledDoor&&x>controlledDoor.rect[0]-DOOR_PAD_RADIUS-DOOR_PAD_WALL_GAP)return false;
+ if(level.walls.some(w=>doorPadNearWall(x,y,w)))return false;
+ if((level.switchDoors||[]).some(d=>doorPadNearWall(x,y,d.rect)))return false;
+ if((level.movingWalls||[]).some(o=>doorPadNearWall(x,y,movingWallSweep(o))))return false;
+ if(level.plates.some(([px,py])=>px<1000&&Math.hypot(x-px,y-py)<DOOR_PAD_RADIUS+PAD_RADIUS+14))return false;
+ if(placed.some(([px,py])=>Math.hypot(x-px,y-py)<DOOR_PAD_RADIUS*2+14))return false;
+ if(Math.hypot(85-x,260-y)<95)return false;
+ if(Math.hypot(level.exit[0]-x,level.exit[1]-y)<90)return false;
+ return true;
+}
+function moveDoorPadsOffWalls(){
+ for(const level of levels){
+  if(!(level.pressurePads||[]).length)continue;
+  const placed=[];
+  level.pressurePads=level.pressurePads.map(([x,y],i)=>{
+   const controlledDoor=(level.switchDoors||[]).find(d=>d.padIndex===i)||null;
+   if(doorPadSpotClear(level,x,y,placed,controlledDoor)){placed.push([x,y]);return [x,y];}
+   let best=null,bestDist=Infinity;
+   // Search near the original pad first, but never cross to the far side of its barrier.
+   for(let r=8;r<=260;r+=8){
+    for(let k=0;k<32;k++){
+     const a=k*Math.PI/16;
+     const cx=Math.round(x+Math.cos(a)*r),cy=Math.round(y+Math.sin(a)*r);
+     if(!doorPadSpotClear(level,cx,cy,placed,controlledDoor))continue;
+     const d=Math.hypot(cx-x,cy-y);
+     if(d<bestDist){best=[cx,cy];bestDist=d;}
+    }
+    if(best)break;
+   }
+   // Fallback: scan only the reachable approach side of this door.
+   if(!best){
+    const maxX=controlledDoor?Math.floor(controlledDoor.rect[0]-DOOR_PAD_RADIUS-DOOR_PAD_WALL_GAP):915;
+    for(let cy=50;cy<=470;cy+=18)for(let cx=50;cx<=maxX;cx+=18){
+     if(!doorPadSpotClear(level,cx,cy,placed,controlledDoor))continue;
+     const d=Math.hypot(cx-x,cy-y);
+     if(d<bestDist){best=[cx,cy];bestDist=d;}
+    }
+   }
+   const q=best||[x,y];placed.push(q);return q;
+  });
+ }
+}
+moveDoorPadsOffWalls();
+// Level 20 is the giant multi-Echo puzzle.
+{
+ const l=levels[stageForMainLevel(20)];
+ l.requirements=l.plates.map((_,i)=>i%3===0?2:1);
+}
+// Level 30 is a survival challenge; the exit cannot open for the first 15 seconds of active play.
+levels[stageForMainLevel(30)].survivalTicks=900;
+// Level 50 gets its own hidden room even though normal hidden rooms begin later.
+{
+ const l=levels[stageForMainLevel(50)];
+ if(!l.room){
+   const candidates=l.walls.filter(w=>w[0]>240&&w[0]<740&&w[3]>=100&&w[2]<=25);
+   const portalWall=candidates[0]||l.walls.find(w=>w[0]>240&&w[0]<740);
+   if(portalWall){
+     l.room={x:1000,y:0,w:960,h:520,portal:{wall:portalWall,y:portalWall[1]+Math.max(35,Math.min(portalWall[3]-35,portalWall[3]/2))}};
+     l.plates.push([1480,180]);
+   }
+ }
+}
+// Persist secret-room discoveries and rewards.
+// New puzzle chambers: a Solid Echo holds the bridge anchor; keycards are in a separate hidden room.
+for(const n of [50,58,68,78]){
+ const l=levels[stageForMainLevel(n)];
+ Object.assign(l,{name:'Echo Bridge',bridge:{x:440,w:96,y:260,anchor:[400,260]},walls:[[760,0,25,520]],door:[760,215,25,90],exit:[865,260],plates:[[240,125],[635,125],[635,395]],requirements:[1,n>=28?2:1,n>=48?2:1],pressurePads:[],switchDoors:[],solidLock:-1});
+ if(l.room){const portalWall=[300,310,24,150];l.walls.push(portalWall);l.room.portal={wall:portalWall,y:385};l.plates.push([1480,180]);l.requirements.push(1);}
+}
+const usedVaultWalls=new Set();
+for(let n=50;n<=80;n++){
+ const l=levels[stageForMainLevel(n)];
+ const options=[];for(let x=145;x<=340;x+=25)for(let y=70;y<=450;y+=25)if((!l.bridge||Math.hypot(x-l.bridge.anchor[0],y-l.bridge.anchor[1])>75)&&pressurePadClear(l,x,y)&&!(l.switchDoors||[]).some(d=>boxOverlap([x-32,y-32,64,64],d.rect,8)))options.push([x,y]);
+ if(options.length){l.keyPad=options[0];
+ // Find an invisible entrance in a real, stationary wall, reachable from spawn.
+ const free=(x,y)=>x>15&&x<945&&y>15&&y<505&&(!l.bridge||x+11<l.bridge.x)&&!l.walls.some(r=>rectHit(x,y,r))&&!(l.switchDoors||[]).some(d=>rectHit(x,y,d.rect));
+ function wallEntrances(){
+ const q=[[85,260]],seen=new Set(['85,260']),candidates=[];
+ for(let i=0;i<q.length;i++){const [x,y]=q[i];for(const [dx,dy] of [[5,0],[-5,0],[0,5],[0,-5]]){const a=x+dx,b=y+dy,k=a+','+b;if(!seen.has(k)&&free(a,b)){seen.add(k);q.push([a,b]);}
+ if(!dx&&!dy)continue;
+ for(const w of l.walls){const vertical=!!dx;const at=vertical?y:x;const start=vertical?w[1]:w[0],length=vertical?w[3]:w[2];if(length<60||at<start+20||at>start+length-20||!rectHit(a,b,w))continue;
+ if(l.room&&l.room.portal&&w[0]===l.room.portal.wall[0]&&Math.abs(y-l.room.portal.y)<30)continue;
+ if(w[0]===l.door[0]&&y>l.door[1]-20&&y<l.door[1]+l.door[3]+20)continue;
+ if(at%15===0)candidates.push({wall:w,at,x,y,axis:vertical?"x":"y",dir:Math.sign(dx||dy)});
+ }}}
+ return candidates;}
+ let pool=wallEntrances();
+ if(!pool.length){for(let x=155;x<=335&&!pool.length;x+=40)for(let y=55;y<=395&&!pool.length;y+=40){const w=[x,y,24,70];if(!mechanicAreaClear(l,w)||Math.hypot(l.keyPad[0]-x-12,l.keyPad[1]-y-35)<85||(l.pressurePads||[]).some(p=>Math.hypot(p[0]-x-12,p[1]-y-35)<85)||(l.switchDoors||[]).some(d=>boxOverlap(w,d.rect,30)))continue;l.walls.push(w);pool=wallEntrances();if(!pool.length)l.walls.pop();}}
+ const distinct=pool.filter(e=>!usedVaultWalls.has(e.wall.join(",")));const choices=distinct.length?distinct:pool;const axis=n%2===0?"y":"x";const preferred=choices.filter(e=>e.axis===axis);const selected=preferred.length?preferred:choices;l.keyEntrance=selected[(n*37+13)%selected.length];if(l.keyEntrance)usedVaultWalls.add(l.keyEntrance.wall.join(","));if(!l.keyEntrance)throw new Error('No reachable keycard wall on level '+n);
+ l.name+=' · Keycard';}
+}
+let keycard=false,keyPadActive=false,keyReturn=null;
+function bridgeOpen(ghosts){const b=levels[stage].bridge;return !!b&&ghosts.some(q=>q.solid&&Math.hypot(q.x-b.anchor[0],q.y-b.anchor[1])<25);}
+function bridgeBlocked(x,y,ghosts){const b=levels[stage].bridge;return !!b&&x+11>b.x&&x-11<b.x+b.w&&(!bridgeOpen(ghosts)||Math.abs(y-b.y)>33);}
+function keyRoomMove(dx,dy,v){const l=levels[stage];if(!l.keyPad)return false;if(p.x>=2000){if(Math.hypot(p.x-2480,p.y-455)<23&&keyReturn){p={...keyReturn};return true;}return false;}const e=l.keyEntrance;if(p.x<1000&&e&&Math.sign(e.axis==="y"?dy:dx)===e.dir&&Math.abs((e.axis==="y"?p.x+dx*v:p.y+dy*v)-e.at)<5&&rectHit(p.x+dx*v,p.y+dy*v,e.wall)){keyReturn={x:p.x-dx*5,y:p.y-dy*5};p={x:2480,y:375};return true;}return false;}
+function drawNewMechanics(ghosts){const l=levels[stage],b=l.bridge;if(b){g.fillStyle='#03070d';g.fillRect(b.x,0,b.w,520);g.strokeStyle='#51667c';g.strokeRect(b.x,0,b.w,520);const ready=bridgeOpen(ghosts);g.fillStyle=ready?'#56d9bb':'#564b39';g.globalAlpha=ready?1:.45;g.fillRect(b.x,b.y-44,b.w,88);g.globalAlpha=1;g.strokeStyle=ready?'#a9ffe8':'#ffcf70';g.strokeRect(b.x,b.y-44,b.w,88);g.fillStyle='#d5eaf1';g.font='bold 11px system-ui';g.textAlign='center';g.fillText(ready?'BRIDGE OPEN':'GAP',b.x+b.w/2,b.y+4);g.fillStyle='#aa8141';g.beginPath();g.arc(...b.anchor,25,0,7);g.fill();g.strokeStyle='#ffcf70';g.stroke();g.fillStyle='#fff';g.fillText('SOLID',b.anchor[0],b.anchor[1]+4);g.fillText('BRIDGE ANCHOR',b.anchor[0],b.anchor[1]+39);}
+ if(l.keyPad){const [x,y]=l.keyPad;g.fillStyle=keyPadActive?'#74ffcb':'#d7aa42';g.beginPath();g.arc(x,y,27,0,7);g.fill();g.strokeStyle='#ffdf85';g.stroke();g.textAlign='center';g.font='bold 12px system-ui';g.fillStyle='#101c2a';g.fillText(keyPadActive?'ACTIVE':'KEYCARD',x,y+4);g.fillStyle='#ffdf85';g.fillText(keyPadActive?'UNLOCKED':keycard?'TOUCH TO UNLOCK':'LOCKED',x,y+42);g.fillText(keycard?'KEYCARD ACQUIRED':'KEYCARD MISSING',160,19);}}
+function drawKeyRoom(drawGoodEcho){g.fillStyle='#080e1a';g.fillRect(0,0,960,520);g.fillStyle='#19283a';g.fillRect(240,60,480,440);g.strokeStyle='#53687e';g.lineWidth=12;g.strokeRect(240,60,480,440);g.lineWidth=1;g.textAlign='center';g.font='bold 22px system-ui';g.fillStyle='#ffe09a';g.fillText('SECRET KEYCARD VAULT',480,38);if(!keycard){g.fillStyle='#ffcb54';g.fillRect(459,166,42,28);g.fillStyle='#263348';g.fillRect(464,172,32,6);g.fillStyle='#ffe09a';g.font='bold 14px system-ui';g.fillText('KEYCARD',480,216);}else{g.font='bold 14px system-ui';g.fillText('KEYCARD COLLECTED',480,180);}g.fillStyle='#73c9ff';g.beginPath();g.arc(480,455,20,0,7);g.fill();g.fillStyle='#fff';g.font='13px system-ui';g.fillText('RETURN',480,490);g.save();g.translate(-2000,0);drawGoodEcho(p,skinList[equipped],true);g.restore();}
+let secretDiscoveries=new Set();
+try{const a=JSON.parse(localStorage.getItem('echoSecretDiscoveries')||'[]');if(Array.isArray(a))a.forEach(n=>secretDiscoveries.add(n));}catch(e){}
+let stageSecretBonusEcho=0;
+function secretReward(number){
+ const mode=number%4;
+ if(mode===0)return {kind:'time',text:'SECRET REWARD · +30 seconds'};
+ if(mode===1)return {kind:'echo',text:'SECRET REWARD · +1 Echo capacity for this level'};
+ if(mode===2)return {kind:'clue',text:'STORY CLUE · The red Echoes remember routes the Archive tried to erase.'};
+ return {kind:'skin',text:'SECRET REWARD · Hidden Cyan Echo skin discovered'};
+}
+function ensureSecretSkin(){
+ if(skinList.some(s=>s.name==='Hidden Cyan'))return;
+ skinList.push({name:'Hidden Cyan',type:'classic',color:'#5ff6ff'});
+ renderSkins();
+}
+if([...secretDiscoveries].some(n=>n%4===3))ensureSecretSkin();
+function claimSecretReward(){
+ if(isTraining(stage))return;
+ const number=mainLevelIndex(stage)+1;
+ const reward=secretReward(number),banner=document.getElementById('secretWarning');
+ if(!secretDiscoveries.has(number)){
+   secretDiscoveries.add(number);
+   try{localStorage.setItem('echoSecretDiscoveries',JSON.stringify([...secretDiscoveries]))}catch(e){}
+   if(reward.kind==='time')remaining+=30;
+   if(reward.kind==='echo')stageSecretBonusEcho=1;
+   if(reward.kind==='skin')ensureSecretSkin();
+ }
+ banner.textContent=reward.text;banner.hidden=false;
+ setTimeout(()=>{if(!mapOpen)banner.hidden=true},4500);
+}
+function movingWallRects(){return [];}
+function pressurePadCounts(ghosts){
+ const pads=levels[stage].pressurePads||[];
+ return pads.map(([x,y])=>ghosts.filter(q=>q.x<1000&&touches(q,x,y)).length);
+}
+function closedSwitchDoors(switchCounts){
+ const l=levels[stage];
+ return (l.switchDoors||[]).filter(d=>(switchCounts[d.padIndex]||0)<1).map(d=>d.rect);
+}
+function specialHint(){
+ const l=levels[stage];if(!l.specialType)return '';
+ if(l.specialType==='survival'&&tick<(l.survivalTicks||0))return 'SPECIAL SURVIVAL · Hold your Echoes together for '+Math.max(1,Math.ceil(((l.survivalTicks||0)-tick)/60))+' more seconds.';
+ return l.specialLabel||'';
+}
+
+function isTraining(i=stage){return i>=0&&i<TRAINING_COUNT;}
+function mainLevelIndex(i=stage){return i-TRAINING_COUNT;}
+function levelDisplayNumber(i=stage){return isTraining(i)?null:mainLevelIndex(i)+1;}
+function stageTitle(i=stage){return isTraining(i)?'TRAINING '+(i+1):'LEVEL '+levelDisplayNumber(i);}
+
+let returnPoint=null;
+let roomFound=false,creatorOff=false;
+function updateCreatorButton(){const b=document.getElementById('creatorButton');b.hidden=stage!==TRAINING_COUNT+79||!p||p.x<1000||paused||won||mapOpen||document.querySelector('#skins').open;b.disabled=creatorOff;b.textContent=creatorOff?'SHUT DOWN COMPLETE':'SHUT DOWN';b.style.background=creatorOff?'#17645d':'#7b2431';}
+function shutdownCreator(){if(stage!==TRAINING_COUNT+79||!p||p.x<1000||paused||won||mapOpen||creatorOff)return;creatorOff=true;updateCreatorButton();}
+function enemyCount(n){if(isTraining(n))return levels[n].trainingEnemies||0;const number=mainLevelIndex(n)+1;if(number===10)return 4;if(number===30)return 8;if(number===70)return 13;return Math.floor(number/5)}
+function enemyTypeFor(n,i){return "hunter";}
+let paused=false;let saved=0;try{saved=Math.max(0,Math.min(levels.length-1,Number(localStorage.getItem('echoSequentialCampaignStage'))||0))}catch(e){};let cleared=new Set();try{const stored=JSON.parse(localStorage.getItem('echoSequentialCampaignCleared')||'[]');if(Array.isArray(stored))stored.filter(i=>Number.isInteger(i)&&i>=0&&i<levels.length).forEach(i=>cleared.add(i))}catch(e){}let mapOpen=false,wasPaused=false;function chapterStart(i){if(isTraining(i))return i;return TRAINING_COUNT+Math.floor(mainLevelIndex(i)/5)*5}function unlocked(i){return Number.isInteger(i)&&i>=0&&i<levels.length&&(isTraining(i)||i===TRAINING_COUNT||cleared.has(i)||cleared.has(i-1))}function failChapter(reason){const first=chapterStart(stage);if(isTraining(stage)){load(stage);briefing();document.querySelector('#storytitle').textContent=reason;document.querySelector('#story').textContent='';document.querySelector('#mission').textContent='Retry Training '+(stage+1)+'.';document.querySelector('#continue').textContent='Retry training';return;}for(let i=first;i<Math.min(first+5,levels.length);i++)cleared.delete(i);saved=first;try{localStorage.setItem('echoSequentialCampaignCleared',JSON.stringify([...cleared]));localStorage.setItem('echoSequentialCampaignStage',String(first))}catch(e){}load(first);briefing();document.querySelector('#storytitle').textContent=reason;document.querySelector('#story').textContent='';document.querySelector('#mission').textContent='Restart at Level '+levelDisplayNumber(first)+'.';document.querySelector('#continue').textContent='Retry chapter';}function markCleared(i){cleared.add(i);try{localStorage.setItem('echoSequentialCampaignCleared',JSON.stringify([...cleared]))}catch(e){}}function showMap(screen="levels"){if(finaleIndex>=0)return;if(!mapOpen)wasPaused=paused;mapOpen=true;paused=true;Object.keys(keys).forEach(k=>keys[k]=false);updateTrainingTip(false);document.querySelector('#map').hidden=false;const trainingDone=[...Array(TRAINING_COUNT).keys()].filter(i=>cleared.has(i)).length;const mainDone=[...cleared].filter(i=>i>=TRAINING_COUNT).length;const trainingView=screen==='training';document.querySelector('#maptitle').textContent=trainingView?'TRAINING':'LEVELS';const switchButton=document.querySelector('#mapswitch');switchButton.textContent=trainingView?'Levels':'Training';switchButton.dataset.screen=trainingView?'levels':'training';document.querySelector('#mapstatus').textContent=trainingView?'Optional practice · Training '+trainingDone+' / 7':'Levels completed '+mainDone+' / 80 · Level 1 is available from the start';const root=document.querySelector('#maplevels');root.replaceChildren();
+ let grid; if(trainingView){const trainingHeading=document.createElement('h3');trainingHeading.textContent='TRAINING · Optional practice levels';root.append(trainingHeading);grid=document.createElement('div');grid.className='level-grid';root.append(grid);
+ for(let i=0;i<TRAINING_COUNT;i++){const b=document.createElement('button');b.className='level-tile '+(cleared.has(i)?'done':unlocked(i)?'ready':'');b.disabled=!unlocked(i);const num=document.createElement('strong');num.textContent='Training '+(i+1);const title=document.createElement('span');title.textContent=levels[i].name;const status=document.createElement('small');status.textContent=cleared.has(i)?'✓ Completed':unlocked(i)?'▶ Play':'🔒 Locked';b.append(num,title,status);b.onclick=()=>{if(!unlocked(i))return;mapOpen=false;document.querySelector('#map').hidden=true;load(i);briefing()};grid.append(b)}
+ return;}
+ for(let i=TRAINING_COUNT;i<levels.length;i++){const m=mainLevelIndex(i);if(m%5===0){const heading=document.createElement('h3');heading.textContent='Chapter '+(Math.floor(m/5)+1)+' · '+chapterStories[Math.floor(m/5)]+' · Levels '+(m+1)+'–'+(m+5);root.append(heading);grid=document.createElement('div');grid.className='level-grid';root.append(grid);}const b=document.createElement('button');b.className='level-tile '+(cleared.has(i)?'done ':unlocked(i)?'ready ':'')+(levels[i].escapeSeconds?'escape ':'')+(levels[i].specialType?'special':'');b.disabled=!unlocked(i);const num=document.createElement('strong');num.textContent='Level '+(m+1)+(levels[i].specialType?' ★':'');const title=document.createElement('span');title.textContent=levels[i].name;const status=document.createElement('small');status.textContent=!unlocked(i)?'🔒 Locked':cleared.has(i)?'✓ Completed':levels[i].escapeSeconds?'⏱ Escape · Play':levels[i].specialType?'★ Special · Play':'▶ Play';b.append(num,title,status);b.onclick=()=>{if(!unlocked(i))return;mapOpen=false;document.querySelector('#map').hidden=true;load(i);briefing()};grid.append(b)}}
+const trainingGameplayTips={
+  0:'When you touch the green pad, it teleports you to the next level.',
+  1:'Move to the purple pad and press Space. You will create an Echo—a recording of yourself—that follows the exact movements you took to reach the pad. The Echo activates the pad when it touches it.',
+  2:'Now you must Echo yourself 2 times in order to get to the green pad.',
+  3:'Again, you must Echo yourself twice because purple pads with a 2 on them mean you must have two Echoes to activate them.',
+  4:'Evil red Echoes will attack normal Echoes, but each Solid Echo can kill only one red Echo. Some pads need a Solid Echo to activate because red Echoes took them over. To place a Solid Echo, press Shift.',
+  5:'Leave a normal Echo on the cyan DOOR pad. The Echo will hold the door open so you can get through the wall.',
+  6:'Escape before the countdown reaches zero. Activate pads and use Solid Echoes to stop red enemies.'
+};
+function updateTrainingTip(show){const tip=document.getElementById('trainingTip');const message=trainingGameplayTips[stage]||'';tip.textContent=message;tip.hidden=!(show&&message);}
+function closeMap(){mapOpen=false;document.querySelector('#map').hidden=true;paused=wasPaused;updateTrainingTip(document.querySelector('#campaign').hidden&&!paused);}function briefing(){
+ if(won)return;
+ paused=true;updateTrainingTip(false);Object.keys(keys).forEach(k=>keys[k]=false);
+ const l=levels[stage];
+ if(isTraining(stage)){
+  document.querySelector('#chapter').textContent='TRAINING '+(stage+1)+' / 7';
+  document.querySelector('#storytitle').textContent=l.name;
+  document.querySelector('#speaker').textContent='';
+  document.querySelector('#story').textContent=storyLines[stage][1];
+  document.querySelector('#mission').textContent=l.mission;
+ }else{
+  const m=mainLevelIndex(stage);
+  document.querySelector('#chapter').textContent='CHAPTER '+(Math.floor(m/5)+1)+' · LEVEL '+(m+1)+' / 80';
+  document.querySelector('#storytitle').textContent=l.name;
+  const line=storyLines[stage][1].match(/^[^.!?]+[.!?]?/)?.[0]||'';
+  document.querySelector('#speaker').textContent='';
+  document.querySelector('#story').textContent=m===49?'':m%5===0&&line.length<=110?line:'';
+  document.querySelector('#mission').textContent=l.specialType?(l.specialLabel+' '+(m===79?'Activate every pad, shut down the Echo Creator, and escape.':'Activate the required pads and reach the exit.')):(m===79?'Activate every pad, shut down the Echo Creator, and escape.':'Activate all '+plates.length+' pads and reach the exit.');if((l.switchDoors||[]).length)document.querySelector('#mission').textContent+=' Leave an Echo on each cyan DOOR pad to hold its wall passage open.';
+ }
+ if(l.bridge)document.querySelector('#mission').textContent+=' Leave a Solid Echo on the bridge anchor to cross the gap.';if(l.keyPad)document.querySelector('#mission').textContent+=' Find the hidden keycard vault and touch the gold pad with the keycard.';document.querySelector('#briefstats').hidden=true;document.querySelector('#briefplan').hidden=true;
+ document.querySelector('#continue').textContent='Play';document.querySelector('#savebutton').hidden=true;
+ document.querySelector('#campaign').hidden=false;
+}
+let mechanicsIntroOpen=false;
+function showMechanicsIntro(){
+ mechanicsIntroOpen=true;paused=true;mapOpen=false;lastFrame=null;
+ Object.keys(keys).forEach(k=>keys[k]=false);
+ document.querySelector('#map').hidden=true;
+ const panel=document.querySelector('#campaign');panel.classList.remove('ending');panel.hidden=false;
+ document.querySelector('#chapter').textContent='HOW ECHO WORKS';
+ document.querySelector('#storytitle').textContent='NEW CHAMBER SYSTEMS';
+ document.querySelector('#speaker').textContent='';
+ document.querySelector('#story').innerHTML='<div id="mechanicsLegend"><div class="mechanic door"><strong>CYAN DOOR PADS</strong>Some walls have a locked door in their only opening. Leave a normal Echo standing on the cyan DOOR pad to hold that door open, then move through the passage.</div><div class="mechanic door"><strong>ESCAPE LEVELS</strong>Reach the exit before the countdown ends.</div></div>';
+ document.querySelector('#mission').textContent='Red Hunters chase your Echoes. Use Echoes to hold doors open and Solid Echoes to fight evil Echoes.';
+ document.querySelector('#briefstats').hidden=true;document.querySelector('#briefplan').hidden=true;
+ document.querySelector('#continue').textContent='Go to Levels';document.querySelector('#savebutton').hidden=true;
+}
+function resumeMission(){if(mapOpen)return;if(mechanicsIntroOpen){mechanicsIntroOpen=false;document.querySelector('#campaign').hidden=true;showMap();return;}if(finaleIndex>=0){if(finaleIndex<finaleScenes.length-1){finaleIndex++;renderFinale();}else{finaleIndex=-1;document.querySelector('#campaign').classList.remove('ending');document.querySelector('#campaign').hidden=true;showMap();}return;}document.querySelector('#campaign').hidden=true;paused=false;updateTrainingTip(true);}function continueSaved(){if(unlocked(saved)){load(saved);briefing()}}let restartWasPaused=false;
+function startCampaign(){const dialog=document.querySelector('#restartDialog');if(dialog.open)return;restartWasPaused=paused;paused=true;lastFrame=null;Object.keys(keys).forEach(k=>keys[k]=false);dialog.showModal();}
+function cancelRestart(){const dialog=document.querySelector('#restartDialog');if(!dialog.open)return;dialog.close();paused=restartWasPaused;lastFrame=null;Object.keys(keys).forEach(k=>keys[k]=false);}
+function confirmRestart(){const dialog=document.querySelector('#restartDialog');if(!dialog.open)return;dialog.close();cleared.clear();saved=0;try{localStorage.setItem('echoSequentialCampaignCleared','[]');localStorage.setItem('echoSequentialCampaignStage','0');}catch(e){}Object.keys(keys).forEach(k=>keys[k]=false);load(0);document.querySelector('#campaign').hidden=true;document.querySelector('#map').hidden=true;mapOpen=false;paused=true;showMap();}
+document.querySelector('#restartDialog').addEventListener('cancel',e=>{e.preventDefault();cancelRestart();});const finaleScenes=[["THE FINAL GATE", "UNKNOWN SIGNAL", "You did it. The gate opens. Beyond it, a terminal flickers to life. A recording dated 3000 begins to play."], ["RECORDING 001", "DR. VALE", "If anyone finds this, the evacuation was a success. Every scientist escaped. But I left one person behind to shut down the experiment. Myself."], ["IDENTITY VERIFIED", "ARCHIVE AI", "Original subject: Dr. Vale. Status: deceased. Active subject: Echo 001.\n\nYou look down at your hands. You were never the scientist. You are the very first living Echo."], ["THE OTHER SIDE", "UNKNOWN SIGNAL", "I am the red Echo you were warned about. I woke up before you did. The Archive mistook us for a threat and trapped us here. I spent years trying to reach you."], ["A NEW MEMORY", "ARCHIVE AI", "Containment override accepted. All Echoes released.\n\nThe red lights turn blue. For the first time, the facility is silent. You step into the sunlight, not as a copy of someone else, but as yourself."]];let finaleIndex=-1;
+function renderFinale(){const scene=finaleScenes[finaleIndex];document.querySelector('#storytitle').textContent=scene[0];document.querySelector('#speaker').textContent=scene[1];document.querySelector('#story').textContent=scene[2];document.querySelector('#mission').textContent='EPILOGUE · '+(finaleIndex+1)+' / '+finaleScenes.length;document.querySelector('#continue').textContent=finaleIndex===finaleScenes.length-1?'Return to Levels':'Continue';}
+function ending(){paused=true;finaleIndex=0;const panel=document.querySelector('#campaign');panel.classList.add('ending');document.querySelector('#briefstats').hidden=true;document.querySelector('#briefplan').hidden=true;document.querySelector('#chapter').textContent='ALL 80 LEVELS COMPLETE';document.querySelector('#savebutton').hidden=true;panel.hidden=false;document.querySelector('#progressbar').style.width='100%';renderFinale();try{localStorage.removeItem('echoSequentialCampaignStage')}catch(e){}}
+
+function spawnEvil(preserve=false){const previous=preserve?evil:[];
+ const count=enemyCount(stage); const candidates=[];
+ for(let x=125;x<levels[stage].door[0]-25;x+=35)for(let y=35;y<490;y+=35){
+ if(!bridgeBlocked(x,y,[])&&!inHiddenRoom(x,y)&&Math.hypot(x-85,y-260)>75&&!walls.some(r=>rectHit(x,y,r))&&!plates.some(([a,b])=>Math.hypot(x-a,y-b)<40))candidates.push({x,y});}
+ evil=[];for(let i=0;i<count&&candidates.length;i++){let index=Math.floor((i+0.5)*candidates.length/count);let q=candidates[Math.min(index,candidates.length-1)],type=enemyTypeFor(stage,i),guard=plates.filter(p=>p[0]<1000)[i%Math.max(1,plates.filter(p=>p[0]<1000).length)]||[q.x,q.y];evil.push({...q,homeX:type==='guard'?guard[0]:q.x,homeY:type==='guard'?guard[1]:q.y,alive:!previous[i]?.solidDefeated,solidDefeated:!!previous[i]?.solidDefeated,phase:i*2.1,type,locked:previous[i]?.locked||null});}
+}
+function required(i){const l=levels[stage];if(Array.isArray(l.requirements)&&Number.isFinite(l.requirements[i]))return l.requirements[i];if(l.solidLock===i)return 1;if(isTraining(stage))return 1;const m=mainLevelIndex(stage);if(m<3)return 1;const max=m<20?2+Math.floor((m-3)/5):Math.min(5,2+Math.floor((m-20)/12));return i%3===0?max:i%3===1?Math.max(1,max-1):1;}function secretPad(i){const r=levels[stage].room;if(!r)return false;const [x,y]=plates[i];return x>r.x&&x<r.x+r.w&&y>r.y&&y<r.y+r.h;}function eligible(q,i){if(secretPad(i)){const r=levels[stage].room;if(!roomFound||q.x<=r.x||q.x>=r.x+r.w||q.y<=r.y||q.y>=r.y+r.h)return false;}return levels[stage].solidLock!==i||q.solid;}function gateReady(active){const l=levels[stage],visibleReady=active.every((v,i)=>secretPad(i)?true:v),mustFindSecret=l.specialType==='secret'||stage===TRAINING_COUNT+79,survivalReady=!l.survivalTicks||tick>=l.survivalTicks;return (!l.keyPad||keyPadActive)&&visibleReady&&survivalReady&&(!mustFindSecret||roomFound)&&(stage!==TRAINING_COUNT+79||creatorOff);}function capacity(){if(isTraining(stage))return Math.max(6,plates.reduce((sum,_,i)=>sum+required(i),0)+3);return plates.reduce((sum,_,i)=>sum+required(i),0)+Math.floor(mainLevelIndex(stage)/3)+stageSecretBonusEcho+(levels[stage].bridge?1:0);}let remaining=0,lastFrame=null;function limit(n){if(isTraining(n))return levels[n].escapeSeconds||120;const m=mainLevelIndex(n);const base=levels[n].escapeSeconds||60+Math.max(0,m-9)*10;return m>=29?Math.ceil(base*0.7):base}function timeText(){let t=Math.ceil(remaining);return Math.floor(t/60)+":"+String(t%60).padStart(2,"0")}let solidKillUsed=false;
+function load(n){solidKillUsed=false;keycard=false;keyPadActive=false;keyReturn=null;creatorOff=false;document.getElementById("creatorButton").hidden=true;finaleIndex=-1;document.querySelector('#campaign').classList.remove('ending');remaining=limit(n);lastFrame=null;mapOpen=false;document.querySelector("#map").hidden=true;paused=false;document.querySelector('#campaign').hidden=true;stage=n;stageSecretBonusEcho=0;document.getElementById('secretWarning').hidden=true;updateTrainingTip(false);document.querySelector('#progressbar').style.width=(n/levels.length*100)+'%';won=false;p={x:85,y:260};let l=levels[n];plates=l.plates;lit=plates.map(()=>false);walls=l.walls.slice();roomFound=false;returnPoint=null;exit=l.exit;echoes=[];fallen=[];record=[];tick=0;spawnEvil();if(isTraining(n))document.querySelector('#level').textContent=`TRAINING ${n+1} / 7 · ${l.name}`;else{const m=mainLevelIndex(n);document.querySelector('#level').textContent=`CHAPTER ${Math.floor(m/5)+1} · LEVEL ${m+1} / 80 · ${l.name}`;}}function solidUsed(){return echoes.filter(a=>a.solid).length+fallen.filter(a=>a.solid).length;}function commit(solid=false){if(paused||won||record.length<2)return;if(solid&&solidUsed()>=8)return;if(echoes.length+fallen.length>=capacity()){failChapter("Echo limit exceeded!");return;}if(solid&&Math.hypot(p.x-85,p.y-260)<45){document.querySelector("#hint").textContent="Move away from the spawn before creating a Solid Echo.";return;}let path=record.slice();path.solid=solid;echoes.push(...fallen,path);fallen=[];record=[];tick=0;for(const a of echoes)a.replayStart=0;p={x:85,y:260};spawnEvil(true);plates.forEach(([x,y],i)=>{if(echoes.filter(a=>eligible(pos(a),i)&&touches(pos(a),x,y)).length>=required(i))lit[i]=true;});}window.onkeydown=e=>{if(document.querySelector("#skins").open||document.querySelector("#restartDialog").open)return;if(mapOpen){if(e.key==='Escape')closeMap();return;}if(paused){if(e.key==='Enter')resumeMission();return;}keys[e.key]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();if(!e.repeat&&(e.code==='Space'||e.key===' '))commit();if(!e.repeat&&e.key==='Shift')commit(true);if(e.key.toLowerCase()==='r')failChapter('Chapter restarted')};window.onkeyup=e=>keys[e.key]=false;window.onblur=()=>Object.keys(keys).forEach(k=>keys[k]=false);const ECHO_REPLAY_SPEED=1.0;function pos(a){const t=Math.max(0,(tick-(a.replayStart||0))*ECHO_REPLAY_SPEED);const i=Math.min(Math.floor(t),a.length-1),j=Math.min(i+1,a.length-1),f=Math.min(1,t-i),q=a[i],r=a[j];return {x:q.x+(r.x-q.x)*f,y:q.y+(r.y-q.y)*f,immune:!!a.solid,solid:!!a.solid&&t>=a.length-1};}
+function enterSecretRoom(dx,dy,v){const r=levels[stage].room;if(!r||!r.portal)return false;if(p.x>=1000){if(Math.hypot(p.x-1480,p.y-455)<23&&returnPoint){p={...returnPoint};return true;}return false;}if(!dx)return false;const w=r.portal.wall;const toward=p.x<w[0]?dx>0:p.x>w[0]+w[2]?dx<0:false;if(!toward||Math.abs(p.y+dy*v-r.portal.y)>3.5||!rectHit(p.x+dx*v,p.y+dy*v,w))return false;roomFound=true;claimSecretReward();returnPoint={x:p.x-dx*8,y:p.y};p={x:1480,y:375};return true;}
+function inHiddenRoom(x,y){return false;}
+function touches(q,x,y){const body=Math.hypot(q.x-x,q.y-y)<=39;const head=Math.hypot(x-Math.max(q.x-3,Math.min(x,q.x+3)),y-Math.max(q.y-18,Math.min(y,q.y-10)))<=27;return body||head;}function rectHit(x,y,r){return x+11>r[0]&&x-11<r[0]+r[2]&&y+11>r[1]&&y-11<r[1]+r[3]}function loop(){updateCreatorButton();const trainingPlaying=!paused&&!mapOpen&&document.querySelector('#campaign').hidden&&!document.querySelector("#skins").open;updateTrainingTip(trainingPlaying);let now=performance.now();if(paused||document.querySelector("#skins").open){lastFrame=null;requestAnimationFrame(loop);return;}if(!won){if(lastFrame!==null)remaining=Math.max(0,remaining-(now-lastFrame)/1000);lastFrame=now;if(remaining<=0){if(levels[stage].escapeSeconds){if(isTraining(stage)){load(stage);briefing();document.querySelector("#storytitle").textContent="ESCAPE TRAINING FAILED";document.querySelector("#mission").textContent="Time ran out. Retry training.";}else{for(const i of cleared)if(!isTraining(i))cleared.delete(i);saved=TRAINING_COUNT;try{localStorage.setItem("echoSequentialCampaignCleared",JSON.stringify([...cleared]));localStorage.setItem("echoSequentialCampaignStage",String(saved));}catch(e){}load(TRAINING_COUNT);briefing();document.querySelector("#storytitle").textContent="GAME OVER";document.querySelector("#story").textContent="All campaign progress has been reset.";document.querySelector("#mission").textContent="You failed to escape in time. Restart from Level 1.";document.querySelector("#continue").textContent="Restart Level 1";}}else failChapter("Time is up!");document.querySelector("#clock").textContent="Time: 0:00";requestAnimationFrame(loop);return;}}let ghosts=echoes.map(pos),counts=plates.map(([x,y],i)=>ghosts.filter(q=>eligible(q,i)&&touches(q,x,y)).length),switchCounts=pressurePadCounts(ghosts),active=counts.map((n,i)=>lit[i]=lit[i]||n>=required(i)),open=gateReady(active),door=levels[stage].door,movingNow=movingWallRects(),closedDoors=closedSwitchDoors(switchCounts);function valid(x,y,from=null){if(from&&from.x>=2000)return x>2260&&x<2700&&y>80&&y<480;if(from&&from.x>=1000)return x>1260&&x<1700&&y>80&&y<480;return x>15&&x<945&&y>15&&y<505&&!bridgeBlocked(x,y,ghosts)&&!inHiddenRoom(x,y)&&!movingNow.some(r=>rectHit(x,y,r))&&!closedDoors.some(r=>rectHit(x,y,r))&&!walls.some(r=>{if(r[0]===door[0]&&r[1]===0&&r[3]===520&&open&&y-11>door[1]&&y+11<door[1]+door[3])return false;return rectHit(x,y,r)})}if(!won){
+ // Route hunters around maze walls rather than getting stuck against them.
+ function route(e,t){const step=15,W=63,H=34;const pt=i=>({x:15+(i%W)*step,y:15+Math.floor(i/W)*step});
+ function nearest(q){let best=-1,d=Infinity;for(let i=0;i<W*H;i++){let a=pt(i),v=Math.hypot(a.x-q.x,a.y-q.y);if(v<d&&valid(a.x,a.y)&&clear(q,a)){best=i;d=v;}}return best;}
+ function clear(a,b){let n=Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/5);for(let j=1;j<=n;j++)if(!valid(a.x+(b.x-a.x)*j/n,a.y+(b.y-a.y)*j/n))return false;return true;}
+ if(clear(e,t))return [t];let a=nearest(e),b=nearest(t);if(a<0||b<0)return [];let prev=new Int32Array(W*H).fill(-1),queue=[a];prev[a]=a;for(let j=0;j<queue.length&&prev[b]<0;j++){let i=queue[j];for(let k of [i%W>0?i-1:-1,i%W<W-1?i+1:-1,i-W,i+W]){if(k<0||k>=W*H||prev[k]>=0)continue;let u=pt(k);if(!valid(u.x,u.y)||!clear(pt(i),u))continue;prev[k]=i;queue.push(k);}}if(prev[b]<0)return [];let path=[t];for(let i=b;;i=prev[i]){path.push(pt(i));if(i===a)break;}return path.reverse();}
+ const claimedTargets=new Set();
+ for(const e of evil){if(!e.alive)continue;
+  function validEnemyTarget(path){
+   if(!path||!echoes.includes(path))return false;
+   const q=pos(path);
+   if(q.immune||q.x>=1000)return false;
+   if(e.type==='guard'&&Math.hypot(q.x-e.homeX,q.y-e.homeY)>250)return false;
+   return true;
+  }
+  // Keep an existing target only when another evil Echo has not already claimed it.
+  if(!validEnemyTarget(e.locked)||claimedTargets.has(e.locked))e.locked=null;
+  if(!e.locked){
+   let bestPath=null,best=Infinity;
+   // First choice: a different blue Echo that no other enemy is chasing.
+   for(let i=0;i<echoes.length;i++){
+    const path=echoes[i];if(claimedTargets.has(path)||!validEnemyTarget(path))continue;
+    const q=pos(path),d=Math.hypot(q.x-e.x,q.y-e.y);
+    if(d<best){best=d;bestPath=path;}
+   }
+   // If every available blue Echo is already being chased, sharing is allowed.
+   if(!bestPath){
+    for(let i=0;i<echoes.length;i++){
+     const path=echoes[i];if(!validEnemyTarget(path))continue;
+     const q=pos(path),d=Math.hypot(q.x-e.x,q.y-e.y);
+     if(d<best){best=d;bestPath=path;}
+    }
+   }
+   e.locked=bestPath;
+  }
+  if(e.locked)claimedTargets.add(e.locked);
+  let target=e.locked?pos(e.locked):null;if(target&&target.x>=1000)target=null;
+ e.attacking=!!target;if(target){e.tx=target.x;e.ty=target.y;if(!e.path||(tick+Math.round(e.phase/2.1))%12===0)e.path=route(e,target);while(e.path.length&&Math.hypot(e.path[0].x-e.x,e.path[0].y-e.y)<4)e.path.shift();}
+ let dest=target?(e.path?.[0]||target):{x:e.homeX+45*Math.sin(tick/75+e.phase),y:e.homeY+45*Math.cos(tick/95+e.phase)};
+ let ex=dest.x-e.x,ey=dest.y-e.y,d=Math.hypot(ex,ey)||1,base=e.type==='guard'?2.0:2.4,lunge=e.type==='guard'?3.8:4.2,patrol=e.type==='guard'?1.25:1.65,sp=Math.min(d,target?(Math.hypot(target.x-e.x,target.y-e.y)<115?lunge:base):patrol);
+ function hitsSolid(x,y){if(solidKillUsed)return false;const i=ghosts.findIndex((q,i)=>q.immune&&(q.solid?rectHit(x,y,[q.x-16,q.y-16,32,32]):Math.hypot(q.x-x,q.y-y)<24));if(i<0)return false;solidKillUsed=true;return true;}
+ if(hitsSolid(e.x,e.y)||hitsSolid(e.x+ex/d*sp,e.y)){e.alive=false;e.solidDefeated=true;continue;}
+ if(valid(e.x+ex/d*sp,e.y,e))e.x+=ex/d*sp;
+ if(hitsSolid(e.x,e.y+ey/d*sp)){e.alive=false;e.solidDefeated=true;continue;}
+ if(valid(e.x,e.y+ey/d*sp,e))e.y+=ey/d*sp;
+ if(hitsSolid(e.x,e.y)){e.alive=false;e.solidDefeated=true;continue;}
+ const hit=echoes.indexOf(e.locked);if(hit>=0&&target&&Math.hypot(target.x-e.x,target.y-e.y)<24){const a=echoes[hit];fallen.push(a);echoes.splice(hit,1);ghosts.splice(hit,1);e.alive=false;e.path=null;counts=plates.map(([x,y],i)=>ghosts.filter(q=>eligible(q,i)&&touches(q,x,y)).length);active=counts.map((n,i)=>lit[i]=lit[i]||n>=required(i));open=gateReady(active);}
+ }
+ let dx=(keys.d||keys.ArrowRight?1:0)-(keys.a||keys.ArrowLeft?1:0),dy=(keys.s||keys.ArrowDown?1:0)-(keys.w||keys.ArrowUp?1:0),v=5.25/(Math.hypot(dx,dy)||1);if(!keyRoomMove(dx,dy,v)&&!(p.x<2000&&enterSecretRoom(dx,dy,v))){if(valid(p.x+dx*v,p.y,p))p.x+=dx*v;if(valid(p.x,p.y+dy*v,p))p.y+=dy*v;}if(p.x>=2000&&Math.hypot(p.x-2480,p.y-180)<30)keycard=true;const kp=levels[stage].keyPad;if(kp&&keycard&&p.x<1000&&Math.hypot(p.x-kp[0],p.y-kp[1])<35)keyPadActive=true;record.push({...p});tick++;if(open&&(!levels[stage].room||roomFound)&&Math.hypot(p.x-exit[0],p.y-exit[1])<28){markCleared(stage);if(isTraining(stage)&&(stage===TRAINING_COUNT-1||[...Array(TRAINING_COUNT).keys()].every(i=>cleared.has(i)))){saved=TRAINING_COUNT;try{localStorage.setItem('echoSequentialCampaignStage',String(TRAINING_COUNT))}catch(e){}Object.keys(keys).forEach(k=>keys[k]=false);showMap();requestAnimationFrame(loop);return}if(stage<levels.length-1){load(stage+1);saved=stage;try{localStorage.setItem('echoSequentialCampaignStage',String(stage))}catch(e){}Object.keys(keys).forEach(k=>keys[k]=false);requestAnimationFrame(loop);return}else {won=true;ending()}}}g.fillStyle='#101c2a';g.fillRect(0,0,960,520);g.strokeStyle='#1c3041';for(let x=0;x<960;x+=40){g.beginPath();g.moveTo(x,0);g.lineTo(x,520);g.stroke()}for(let y=0;y<520;y+=40){g.beginPath();g.moveTo(0,y);g.lineTo(960,y);g.stroke()}for(let r of walls){g.fillStyle='#395268';g.fillRect(...r)}for(let r of movingNow){g.fillStyle='#6b5a3d';g.fillRect(...r);g.strokeStyle='#ffcf70';g.strokeRect(...r)}for(const d of (levels[stage].switchDoors||[])){const isOpen=(switchCounts[d.padIndex]||0)>=1;g.fillStyle=isOpen?'#183d50':'#7a3b55';g.globalAlpha=isOpen?0.18:1;g.fillRect(...d.rect);g.globalAlpha=1;g.strokeStyle=isOpen?'#70e6cc':'#ff91b4';g.lineWidth=3;g.strokeRect(...d.rect);g.lineWidth=1;if(!isOpen){g.fillStyle='#ffd6e2';g.font='bold 10px system-ui';g.textAlign='center';g.fillText('LOCKED',d.rect[0]+d.rect[2]/2,d.rect[1]+d.rect[3]/2+4)}}
+(levels[stage].pressurePads||[]).forEach(([x,y],i)=>{const held=(switchCounts[i]||0)>0;g.fillStyle=held?'#74ffcb':'#4da2b0';g.beginPath();g.arc(x,y,27,0,7);g.fill();g.strokeStyle='#bffcff';g.lineWidth=4;g.beginPath();g.arc(x,y,34,0,7);g.stroke();g.lineWidth=1;g.fillStyle='#07131c';g.font='bold 10px system-ui';g.textAlign='center';g.fillText(held?'OPEN':'DOOR',x,y+4);});g.fillStyle=open?'#153c3c':'#e56b59';g.fillRect(...door);g.fillStyle=open?'#72ffbc':'#596575';g.shadowColor=open?'#72ffbc':'#596575';g.shadowBlur=open?22:0;g.beginPath();g.arc(...exit,25,0,7);g.fill();g.shadowBlur=0;plates.forEach(([x,y],i)=>{if(secretPad(i))return;g.fillStyle=active[i]?'#74ffcb':'#9476e8';g.beginPath();g.arc(x,y,27,0,7);g.fill();g.fillStyle='#101c2a';g.font='bold 17px system-ui';g.textAlign='center';g.fillText(required(i),x,y+6);});function drawClassic(q,color){g.fillStyle=color;g.beginPath();g.arc(q.x,q.y,12,0,7);g.fill();g.fillRect(q.x-3,q.y-18,6,8)}
+function drawGoodEcho(q,skin,controlled=false){
+ g.save();
+ g.shadowColor=skin.type==='classic'?skin.color+'66':'rgba(112,186,255,.28)';
+ g.shadowBlur=controlled?18:3;
+ g.globalAlpha=controlled?1:0.48;
+ if(skin.type==='classic'){drawClassic(q,skin.color);if(controlled){g.strokeStyle='#ffffffcc';g.lineWidth=1.5;g.beginPath();g.arc(q.x,q.y,13,0,Math.PI*2);g.stroke();}}
+ else if(skin.type==='potato'){g.fillStyle='#b8874f';g.beginPath();g.ellipse(q.x,q.y,11,14,0,0,7);g.fill();g.fillStyle='#8f6438';[[q.x-3,q.y-3],[q.x+4,q.y-7],[q.x+2,q.y+5]].forEach(([a,b])=>{g.beginPath();g.arc(a,b,1.2,0,7);g.fill()})}
+ else if(skin.type==='cloud'){g.fillStyle='#f2f7ff';[[q.x-7,q.y+1,6],[q.x,q.y-5,8],[q.x+8,q.y+1,6]].forEach(([a,b,r])=>{g.beginPath();g.arc(a,b,r,0,7);g.fill()});g.fillRect(q.x-10,q.y,q.x?20:20,7)}
+ else if(skin.type==='cow'){g.fillStyle='#fff';g.beginPath();g.arc(q.x,q.y,12,0,7);g.fill();g.beginPath();g.ellipse(q.x-6,q.y-10,4,6,-.4,0,7);g.fill();g.beginPath();g.ellipse(q.x+6,q.y-10,4,6,.4,0,7);g.fill();g.fillStyle='#2e2a2a';g.beginPath();g.ellipse(q.x-4,q.y-3,4,3,.5,0,7);g.fill();g.beginPath();g.ellipse(q.x+5,q.y-5,4,3,-.4,0,7);g.fill();g.fillStyle='#f7b6c5';g.beginPath();g.ellipse(q.x,q.y+5,8,5,0,0,7);g.fill()}
+ else if(skin.type==='dog'){g.fillStyle='#8f5d35';g.beginPath();g.ellipse(q.x-8,q.y-9,4,7,-.4,0,7);g.fill();g.beginPath();g.ellipse(q.x+8,q.y-9,4,7,.4,0,7);g.fill();g.fillStyle='#b57a4a';g.beginPath();g.arc(q.x,q.y,12,0,7);g.fill();g.fillStyle='#e8cfb0';g.beginPath();g.ellipse(q.x,q.y+5,6,4,0,0,7);g.fill();g.fillStyle='#2e2219';g.beginPath();g.arc(q.x,q.y+2,2,0,7);g.fill()}
+ else if(skin.type==='cat'){g.fillStyle='#f2b66b';g.beginPath();g.arc(q.x,q.y,11,0,7);g.fill();g.beginPath();g.moveTo(q.x-7,q.y-7);g.lineTo(q.x-4,q.y-18);g.lineTo(q.x+1,q.y-9);g.closePath();g.fill();g.beginPath();g.moveTo(q.x+7,q.y-7);g.lineTo(q.x+4,q.y-18);g.lineTo(q.x-1,q.y-9);g.closePath();g.fill();g.strokeStyle='#6b4b32';g.lineWidth=1.4;[[q.x-14,q.y],[q.x-14,q.y+4],[q.x+5,q.y],[q.x+5,q.y+4]].forEach(([a,b],idx)=>{g.beginPath();g.moveTo(a,b);g.lineTo(a+(idx<2?8:9),b);g.stroke()})}
+ else if(skin.type==='llama'){g.fillStyle='#f1dfc8';g.beginPath();g.ellipse(q.x,q.y+4,10,8,0,0,7);g.fill();g.fillRect(q.x-3,q.y-12,6,14);g.beginPath();g.arc(q.x,q.y-15,6,0,7);g.fill();g.beginPath();g.moveTo(q.x-4,q.y-18);g.lineTo(q.x-7,q.y-25);g.lineTo(q.x-1,q.y-21);g.closePath();g.fill();g.beginPath();g.moveTo(q.x+4,q.y-18);g.lineTo(q.x+7,q.y-25);g.lineTo(q.x+1,q.y-21);g.closePath();g.fill()}
+ else if(skin.type==='pbj'){g.fillStyle='#f3d4a4';g.strokeStyle='#c88d42';g.lineWidth=2;g.beginPath();g.roundRect(q.x-12,q.y-12,24,24,5);g.fill();g.stroke();g.fillStyle='#c69244';g.fillRect(q.x-8,q.y-4,16,4);g.fillStyle='#9d274f';g.fillRect(q.x-8,q.y+2,16,4)}
+ g.restore();
+}
+function person(q,color){drawClassic(q,color)}
+drawNewMechanics(ghosts);ghosts.forEach(q=>{if(q.solid){g.fillStyle='#536a7d';g.fillRect(q.x-16,q.y-16,32,32);g.strokeStyle='#ffcf70';g.lineWidth=3;g.strokeRect(q.x-16,q.y-16,32,32);g.lineWidth=1;}drawGoodEcho(q,skinList[equipped]);});evil.filter(e=>e.alive).forEach(e=>{const enemyColor=e.type==='guard'?'#d95cff':'#ff4057';if(e.attacking){g.strokeStyle=enemyColor+'88';g.lineWidth=2;g.setLineDash([5,5]);g.beginPath();g.moveTo(e.x,e.y);g.lineTo(e.tx,e.ty);g.stroke();g.setLineDash([]);g.lineWidth=1;g.strokeStyle='#ff4057';g.beginPath();g.arc(e.x,e.y,21,0,7);g.stroke();}g.shadowColor=enemyColor;g.shadowBlur=e.attacking?25:13;person(e,enemyColor);g.shadowBlur=0;g.fillStyle='#fff';g.fillRect(e.x-6,e.y-3,3,3);g.fillRect(e.x+3,e.y-3,3,3);g.font='bold 9px system-ui';g.textAlign='center';g.fillText(e.type==='guard'?'G':'H',e.x,e.y+26)});drawGoodEcho(p,skinList[equipped],true);plates.forEach(([x,y],i)=>{if(secretPad(i))return;g.textAlign='center';g.font='bold 18px system-ui';g.lineWidth=4;g.strokeStyle='#101c2a';g.strokeText(String(required(i)),x,y+6);g.fillStyle='#ffffff';g.fillText(String(required(i)),x,y+6);g.lineWidth=1;g.font='bold 12px system-ui';g.fillStyle=active[i]?'#74ffcb':'#ddd0ff';g.fillText(active[i]?'ACTIVE':levels[stage].solidLock===i?'SOLID ONLY':counts[i]+'/'+required(i),x,y+42);if(levels[stage].solidLock===i){g.strokeStyle='#ffcf70';g.lineWidth=3;g.beginPath();g.arc(x,y,31,0,7);g.stroke();g.lineWidth=1;}});if(p.x>=2000){drawKeyRoom(drawGoodEcho);}else if(p.x>=1000){g.fillStyle='#080e1a';g.fillRect(0,0,960,520);g.fillStyle='#15283a';g.fillRect(240,60,480,440);g.strokeStyle='#395268';g.lineWidth=18;g.strokeRect(240,60,480,440);g.lineWidth=1;g.fillStyle='#b4c8db';g.textAlign='center';g.font='bold 23px system-ui';g.fillText(stage===TRAINING_COUNT+79?'ECHO CREATOR · SECRET CHAMBER':'SECRET CHAMBER',480,38);if(stage===TRAINING_COUNT+79){g.fillStyle='#25394b';g.fillRect(564,205,120,150);g.strokeStyle='#668ca2';g.lineWidth=3;g.strokeRect(564,205,120,150);g.fillStyle='#0b1420';g.fillRect(577,218,94,80);g.shadowColor=creatorOff?'#70e6cc':'#ff4057';g.shadowBlur=20;g.fillStyle=creatorOff?'#70e6cc':'#ff4057';g.beginPath();g.arc(624,253,22,0,Math.PI*2);g.fill();g.shadowBlur=0;g.font='bold 12px system-ui';g.fillText(creatorOff?'OFFLINE':'ONLINE',624,290);g.lineWidth=1;g.fillStyle='#b4c8db';g.fillText('ECHO CREATOR',624,194);}g.save();g.translate(-1000,0);const i=plates.length-1;g.fillStyle=active[i]?'#74ffcb':'#9476e8';g.beginPath();g.arc(1480,180,27,0,7);g.fill();g.fillStyle='#fff';g.font='bold 18px system-ui';g.fillText(required(i),1480,186);g.font='13px system-ui';g.fillText(active[i]?'ACTIVE':levels[stage].solidLock===i?'SOLID ONLY':counts[i]+'/'+required(i),1480,222);g.fillStyle='#73c9ff';g.beginPath();g.arc(1480,455,20,0,7);g.fill();g.fillStyle='#fff';g.fillText('RETURN',1480,490);ghosts.filter(q=>q.x>=1000).forEach(q=>{if(q.solid){g.fillStyle='#536a7d';g.fillRect(q.x-16,q.y-16,32,32);}drawGoodEcho(q,skinList[equipped]);});drawGoodEcho(p,skinList[equipped],true);g.restore();}document.querySelector('#clock').textContent=`${levels[stage].escapeSeconds?"ESCAPE COUNTDOWN":"Time"}: ${timeText()} · Echoes: ${echoes.length+fallen.length}/${capacity()} · Solid: ${solidUsed()}/8 · Solid kill: ${solidKillUsed?1:0}/1 · Fallen: ${fallen.length} · Plates: ${active.filter(Boolean).length}/${plates.length} · Evil: ${evil.filter(e=>e.alive).length}/${evil.length}`;const special=specialHint();let hintText='';if(isTraining(stage))hintText=open?'Training complete! Reach the green exit.':levels[stage].hint;else if(stage===TRAINING_COUNT+79&&p.x>=1000)hintText=creatorOff?'Echo Creator shut down. Activate the hidden pad and escape.':'Echo Creator located. Press SHUT DOWN on the screen.';else if(special)hintText=special;else if(open)hintText='The gate is open! Reach the green portal.';else hintText=((levels[stage].switchDoors||[]).length?'CYAN DOOR PAD: leave an Echo on it to hold the only passage through the wall open. ':'')+(solidUsed()>=8?'Solid Echo limit reached (8/8). ':'Shift: create a Solid Echo. ')+'Space: normal Echo. Match the pad numbers.';if(levels[stage].bridge)hintText+=' · Leave a Solid Echo on the golden bridge anchor to cross the gap.';if(levels[stage].keyPad)hintText+=keyPadActive?' · Keycard pad unlocked.':keycard?' · Touch the golden keycard pad.':' · Find the separate hidden keycard vault.';document.querySelector('#hint').textContent=hintText;if(won){g.fillStyle='#080e1ae8';g.fillRect(0,0,960,520);g.textAlign='center';g.fillStyle='#8fffd3';g.font='bold 42px system-ui';g.fillText('THE WORLD REMEMBERS YOU',480,240);g.font='20px system-ui';g.fillText('All 80 chambers escaped. Press R to replay the final chamber.',480,285)}requestAnimationFrame(loop)}load(0);briefing();showMap();loop();</script></html>
